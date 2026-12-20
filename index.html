@@ -138,14 +138,14 @@ ul.misi li{margin-bottom:6px}
 .pengumuman-kartu{border-left:6px solid var(--emas)}
 .pengumuman-kartu h3{overflow-wrap:anywhere}
 .pengumuman-kartu .isi{white-space:pre-line;overflow-wrap:anywhere}
-.foto-prestasi{border-radius:var(--radius);overflow:hidden;margin-bottom:16px;border:3px solid var(--emas)}
-.foto-prestasi img{width:100%;max-height:340px;object-fit:cover}
+.foto-prestasi{border-radius:var(--radius);overflow:hidden;margin-bottom:16px;border:3px solid var(--emas);background:#eef3ee}
+.foto-prestasi img{width:100%;height:auto;max-height:min(72vh,560px);object-fit:contain;display:block}
 .galeri-utama{max-width:820px;margin:0 auto 18px}
-.galeri-utama .prestasi-viewport{border:3px solid var(--emas);background:#fff}
-.galeri-utama-slide{flex:0 0 100%}
-.galeri-utama-slide img{width:100%;height:min(52vw,380px);object-fit:cover;display:block}
-.prestasi-foto{border-radius:var(--radius);overflow:hidden;margin:0 auto 14px;border:3px solid var(--emas);max-width:560px}
-.prestasi-foto img{width:100%;max-height:300px;object-fit:cover;display:block}
+.galeri-utama .prestasi-viewport{border:3px solid var(--emas);background:#eef3ee}
+.galeri-utama-slide{flex:0 0 100%;display:flex;align-items:center;justify-content:center;background:#eef3ee}
+.galeri-utama-slide img{width:100%;height:auto;max-height:min(72vh,560px);object-fit:contain;display:block}
+.prestasi-foto{border-radius:var(--radius);overflow:hidden;margin:0 auto 14px;border:3px solid var(--emas);max-width:560px;background:#eef3ee}
+.prestasi-foto img{width:100%;height:auto;max-height:min(72vh,520px);object-fit:contain;display:block}
 .prestasi-galeri{justify-content:center;padding:0 0 6px}
 /* Denah */
 .denah{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -314,7 +314,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
 <section class="bagian" id="prestasi">
   <div class="wrap">
     <div class="judul-bagian"><h2>Prestasi Sekolah</h2><div class="garis-emas"></div>
-      <p class="kecil" style="margin-top:8px">Geser atau ketuk panah untuk melihat prestasi lainnya.</p></div>
+      <p class="kecil" style="margin-top:8px">Foto prestasi bergerak otomatis. Geser atau ketuk panah untuk melihat lainnya.</p></div>
     <div class="galeri-utama" id="galeriPrestasiUtamaKotak" hidden>
       <div class="prestasi-viewport" id="galeriUtamaViewport"><div class="prestasi-track" id="galeriPrestasiUtamaTrack"></div></div>
       <div class="prestasi-nav" id="galeriUtamaNav" hidden>
@@ -865,6 +865,8 @@ var filterGuruAktif = 'semua';
 var filterPrestasiAktif = 'semua';
 var indeksPrestasi = 0;
 var indeksGaleriUtama = 0;
+var timerGaleriUtama = null;
+var jedaGaleriUtamaSampai = 0;
 var filterKegiatanAktif = 'semua';
 var denahAktif = '';
 var tokenAdmin = '';
@@ -959,6 +961,22 @@ function daftarGaleriUtama() {
   if (srcAman(konten.fotoPrestasi) && d.indexOf(konten.fotoPrestasi) < 0) d.unshift(konten.fotoPrestasi);
   return d;
 }
+function jadwalkanGaleriUtama(tunda) {
+  if (timerGaleriUtama) { clearTimeout(timerGaleriUtama); timerGaleriUtama = null; }
+  if (daftarGaleriUtama().length < 2) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  timerGaleriUtama = setTimeout(function () {
+    timerGaleriUtama = null;
+    var sisaJeda = jedaGaleriUtamaSampai - Date.now();
+    if (sisaJeda > 0) { jadwalkanGaleriUtama(sisaJeda); return; }
+    if (document.hidden) { jadwalkanGaleriUtama(3000); return; }
+    geserGaleriUtama(1);
+  }, tunda || 3500);
+}
+function jedaGaleriUtama(durasi) {
+  jedaGaleriUtamaSampai = Date.now() + (durasi || 8000);
+  jadwalkanGaleriUtama(durasi || 8000);
+}
 function renderGaleriUtama() {
   var kotak = el('galeriPrestasiUtamaKotak');
   if (!kotak) return;
@@ -977,6 +995,7 @@ function renderGaleriUtama() {
     return '<button type="button" data-galeri-utama-idx="' + i + '" class="' + (i === indeksGaleriUtama ? 'aktif' : '') + '" aria-label="Lihat foto prestasi ' + (i + 1) + '"></button>';
   }).join('');
   renderPratinjauGaleriUtama();
+  jadwalkanGaleriUtama();
 }
 function geserGaleriUtama(delta) {
   var daftar = daftarGaleriUtama();
@@ -1834,24 +1853,30 @@ function init() {
   pasangAdmin();
   el('btnLoginAdmin').addEventListener('click', loginAdmin);
   el('cariGuru').addEventListener('input', renderGuru);
-  el('galeriUtamaPrev').addEventListener('click', function () { geserGaleriUtama(-1); });
-  el('galeriUtamaNext').addEventListener('click', function () { geserGaleriUtama(1); });
+  el('galeriUtamaPrev').addEventListener('click', function () { jedaGaleriUtama(8000); geserGaleriUtama(-1); });
+  el('galeriUtamaNext').addEventListener('click', function () { jedaGaleriUtama(8000); geserGaleriUtama(1); });
   el('galeriUtamaTitik').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-galeri-utama-idx]');
     if (!b) return;
+    jedaGaleriUtama(8000);
     indeksGaleriUtama = Number(b.getAttribute('data-galeri-utama-idx')) || 0;
     renderGaleriUtama();
   });
   var sentuhGaleriX = null;
   el('galeriUtamaViewport').addEventListener('touchstart', function (ev) {
+    jedaGaleriUtama(8000);
     sentuhGaleriX = ev.changedTouches && ev.changedTouches[0] ? ev.changedTouches[0].clientX : null;
   }, { passive: true });
   el('galeriUtamaViewport').addEventListener('touchend', function (ev) {
+    jedaGaleriUtama(8000);
     if (sentuhGaleriX === null || !ev.changedTouches || !ev.changedTouches[0]) return;
     var dxg = ev.changedTouches[0].clientX - sentuhGaleriX;
     sentuhGaleriX = null;
     if (Math.abs(dxg) > 40) geserGaleriUtama(dxg < 0 ? 1 : -1);
   }, { passive: true });
+  el('galeriPrestasiUtamaKotak').addEventListener('mouseenter', function () { jedaGaleriUtama(8000); });
+  el('galeriPrestasiUtamaKotak').addEventListener('focusin', function () { jedaGaleriUtama(8000); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) jadwalkanGaleriUtama(); });
   el('prestasiPrev').addEventListener('click', function () { geserPrestasi(-1); });
   el('prestasiNext').addEventListener('click', function () { geserPrestasi(1); });
   el('prestasiTitik').addEventListener('click', function (ev) {
