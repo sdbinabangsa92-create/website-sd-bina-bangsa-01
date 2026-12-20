@@ -158,6 +158,15 @@ input[type="text"],input[type="date"],input[type="number"],select,textarea{width
 textarea{min-height:90px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-color:var(--emas)}
 .baris-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.galeri-pratinjau{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.galeri-item{position:relative;width:104px}
+.galeri-item img{width:104px;height:78px;object-fit:cover;border-radius:10px;border:2px solid var(--garis);display:block}
+.galeri-item button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:none;background:#b91c1c;color:#fff;font-weight:700;cursor:pointer;line-height:1}
+.galeri-item span{display:block;font-size:.72rem;text-align:center;color:var(--teks-lembut,#555)}
+.kegiatan-galeri{display:flex;gap:6px;padding:8px 12px 0;flex-wrap:wrap}
+.kegiatan-galeri button{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:none}
+.kegiatan-galeri button.aktif{border-color:var(--emas)}
+.kegiatan-galeri img{width:56px;height:42px;object-fit:cover;display:block}
 .pratinjau{width:130px;height:96px;object-fit:cover;border-radius:10px;border:2px solid var(--garis);margin-top:8px;background:var(--utama-lembut)}
 .daftar-admin{margin-top:16px;display:grid;gap:8px}
 .item-admin{display:flex;gap:10px;align-items:center;border:1px solid var(--garis);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
@@ -460,9 +469,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
         </div>
         <label class="isian" for="inKegiatanDeskripsi">Deskripsi kegiatan</label>
         <textarea id="inKegiatanDeskripsi" rows="3"></textarea>
-        <label class="isian" for="inKegiatanFoto">Foto kegiatan</label>
-        <input type="file" id="inKegiatanFoto" accept="image/*">
-        <img class="pratinjau" id="pratinjauKegiatanFoto" alt="Pratinjau foto kegiatan" hidden>
+        <label class="isian" for="inKegiatanFoto">Foto kegiatan (boleh pilih banyak sekaligus)</label>
+        <input type="file" id="inKegiatanFoto" accept="image/*" multiple>
+        <p class="kecil">Ketuk Pilih File lalu tandai beberapa foto sekaligus. Semua foto menjadi galeri kegiatan ini; foto pertama menjadi foto utama. Foto otomatis diperkecil. Ketuk tanda × pada pratinjau untuk membuang foto.</p>
+        <div class="galeri-pratinjau" id="pratinjauGaleriKegiatan"></div>
         <p style="margin-top:14px">
           <button class="btn btn-utama" id="btnSimpanKegiatan" type="button">Tambah Kegiatan</button>
           <button class="btn btn-garis" id="btnBatalKegiatan" type="button" hidden>Batal Edit</button>
@@ -723,8 +733,12 @@ function normalisasiKonten(masuk) {
     return g;
   });
   k.prestasi = versiLama ? [] : daftarBersih(masuk.prestasi, ['judul', 'bidang', 'tahun', 'deskripsi']);
-  k.kegiatan = versiLama ? [] : daftarBersih(masuk.kegiatan, ['judul', 'jenis', 'tanggal', 'deskripsi', 'foto']).map(function (g) {
+  k.kegiatan = versiLama ? [] : daftarBersih(masuk.kegiatan, ['judul', 'jenis', 'tanggal', 'deskripsi', 'foto']).map(function (g, i) {
     if (!srcAman(g.foto)) g.foto = '';
+    var mentah = (masuk.kegiatan[i] && Array.isArray(masuk.kegiatan[i].galeri)) ? masuk.kegiatan[i].galeri : [];
+    g.galeri = mentah.map(function (f) { return srcAman(f) ? String(f) : ''; }).filter(Boolean).slice(0, 30);
+    if (!g.foto && g.galeri.length) g.foto = g.galeri[0];
+    if (g.foto && g.galeri.indexOf(g.foto) < 0) g.galeri.unshift(g.foto);
     return g;
   });
   k.pengumuman = versiLama ? [] : daftarBersih(masuk.pengumuman, ['judul', 'tanggal', 'isi']);
@@ -776,7 +790,8 @@ var tokenAdmin = '';
 var emailAdminAktif = '';
 var fileWebsiteId = String(CFG.WEBSITE_FILE_ID || '').trim();
 var kotor = false;
-var fotoKegiatanBaru = ''; /* dataURL foto pada formulir kegiatan */
+var fotoGaleriKegiatan = []; /* dataURL foto-foto galeri pada formulir kegiatan */
+function daftarFotoKegiatan(g) { var d = (g && Array.isArray(g.galeri)) ? g.galeri.filter(function (f) { return srcAman(f); }) : []; if (g && srcAman(g.foto) && d.indexOf(g.foto) < 0) d.unshift(g.foto); return d; }
 
 function el(id) { return document.getElementById(id); }
 function perbaruiStatusSimpan() {
@@ -873,9 +888,13 @@ function renderKegiatan() {
     jenis.map(function (j) { return chipHtml(j, j, filterKegiatanAktif === j, 'kegiatan'); }).join('');
   var daftar = saringPerNilai(konten.kegiatan, 'jenis', filterKegiatanAktif);
   el('daftarKegiatan').innerHTML = daftar.length ? daftar.map(function (g) {
-    var foto = srcAman(g.foto);
-    return '<div class="kartu kegiatan-kartu"><div class="kegiatan-foto">' +
-      (foto ? '<img src="' + foto + '" alt="Foto ' + esc(g.judul) + '">' : '🎉') + '</div>' +
+    var fotos = daftarFotoKegiatan(g);
+    var foto = fotos[0] || '';
+    var galeri = fotos.length > 1 ? '<div class="kegiatan-galeri">' + fotos.map(function (f, i) {
+      return '<button type="button" data-galeri-kegiatan="' + esc(g.id) + '" data-galeri-idx="' + i + '"' + (i === 0 ? ' class="aktif"' : '') + ' aria-label="Lihat foto ' + (i + 1) + ' ' + esc(g.judul) + '"><img src="' + f + '" alt=""></button>';
+    }).join('') + '</div>' : '';
+    return '<div class="kartu kegiatan-kartu"><div class="kegiatan-foto" data-foto-utama="' + esc(g.id) + '">' +
+      (foto ? '<img src="' + foto + '" alt="Foto ' + esc(g.judul) + '">' : '🎉') + '</div>' + galeri +
       '<div class="kegiatan-isi"><span class="kat" style="margin:0 0 8px">' + esc(g.jenis) + '</span>' +
       '<h3>' + esc(g.judul) + '</h3>' +
       (g.tanggal ? '<p class="tanggal">🗓️ ' + esc(g.tanggal) + '</p>' : '') +
@@ -1016,11 +1035,20 @@ function renderDaftarAdmin() {
     }).join('') : '<p class="kecil">Belum ada admin tambahan.</p>');
 }
 function cariItem(daftar, id) { return daftar.filter(function (x) { return x.id === id; })[0]; }
+function renderPratinjauGaleriKegiatan() {
+  var kotak = el('pratinjauGaleriKegiatan');
+  if (!kotak) return;
+  kotak.innerHTML = fotoGaleriKegiatan.map(function (f, i) {
+    return '<div class="galeri-item"><img src="' + f + '" alt="Pratinjau foto ' + (i + 1) + '">' +
+      '<button type="button" data-hapus-galeri="' + i + '" aria-label="Buang foto ' + (i + 1) + '">×</button>' +
+      '<span>' + (i === 0 ? 'Foto utama' : 'Foto ' + (i + 1)) + '</span></div>';
+  }).join('') + (fotoGaleriKegiatan.length ? '<p class="kecil" style="width:100%;margin:2px 0 0">' + fotoGaleriKegiatan.length + ' foto dipilih. Tekan Tambah Kegiatan / Simpan Perubahan, lalu tombol 💾 Simpan di bagian ini.</p>' : '');
+}
 function kosongkanFormulir(grup) {
   if (grup === 'kegiatan') {
     el('kegiatanId').value = ''; el('inKegiatanJudul').value = ''; el('inKegiatanJenis').value = '';
     el('inKegiatanTanggal').value = ''; el('inKegiatanDeskripsi').value = '';
-    fotoKegiatanBaru = ''; el('pratinjauKegiatanFoto').hidden = true;
+    fotoGaleriKegiatan = []; renderPratinjauGaleriKegiatan();
     el('btnSimpanKegiatan').textContent = 'Tambah Kegiatan'; el('btnBatalKegiatan').hidden = true;
   } else if (grup === 'pengumuman') {
     el('pengumumanId').value = ''; el('inPengumumanJudul').value = '';
@@ -1047,9 +1075,8 @@ function mulaiEdit(grup, id) {
     el('kegiatanId').value = item.id; el('inKegiatanJudul').value = item.judul;
     el('inKegiatanJenis').value = item.jenis; el('inKegiatanTanggal').value = item.tanggal;
     el('inKegiatanDeskripsi').value = item.deskripsi;
-    fotoKegiatanBaru = item.foto || '';
-    var p = el('pratinjauKegiatanFoto');
-    p.hidden = !srcAman(fotoKegiatanBaru); if (srcAman(fotoKegiatanBaru)) p.src = fotoKegiatanBaru;
+    fotoGaleriKegiatan = daftarFotoKegiatan(item).slice();
+    renderPratinjauGaleriKegiatan();
     el('btnSimpanKegiatan').textContent = 'Simpan Perubahan Kegiatan'; el('btnBatalKegiatan').hidden = false;
     el('inKegiatanJudul').focus();
   } else if (grup === 'pengumuman') {
@@ -1125,13 +1152,24 @@ function pasangAdmin() {
   pasangFoto('inFotoKepsek', 'pratinjauFotoKepsek', function (d) { konten.sambutan.foto = d; });
   pasangFoto('inFotoPrestasi', 'pratinjauFotoPrestasi', function (d) { konten.fotoPrestasi = d; });
   el('inKegiatanFoto').addEventListener('change', function () {
-    var file = this.files && this.files[0];
-    if (!file) return;
-    perkecilFoto(file).then(function (d) {
-      fotoKegiatanBaru = d;
-      var p = el('pratinjauKegiatanFoto'); p.src = d; p.hidden = false;
-    }).catch(function (e) { window.alert('Gagal memproses foto kegiatan: ' + e.message); });
+    var berkas = Array.prototype.slice.call(this.files || []);
     this.value = '';
+    if (!berkas.length) return;
+    var sisa = 30 - fotoGaleriKegiatan.length;
+    if (sisa <= 0) { window.alert('Galeri satu kegiatan maksimal 30 foto.'); return; }
+    if (berkas.length > sisa) { window.alert('Hanya ' + sisa + ' foto pertama yang ditambahkan (maksimal 30 foto per kegiatan).'); berkas = berkas.slice(0, sisa); }
+    Promise.all(berkas.map(function (f) { return perkecilFoto(f).catch(function () { return ''; }); })).then(function (hasil) {
+      var bagus = hasil.filter(Boolean);
+      fotoGaleriKegiatan = fotoGaleriKegiatan.concat(bagus);
+      renderPratinjauGaleriKegiatan();
+      if (bagus.length < berkas.length) window.alert((berkas.length - bagus.length) + ' berkas tidak dapat dibaca sebagai foto dan dilewati.');
+    });
+  });
+  el('pratinjauGaleriKegiatan').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-hapus-galeri]');
+    if (!b) return;
+    fotoGaleriKegiatan.splice(Number(b.getAttribute('data-hapus-galeri')), 1);
+    renderPratinjauGaleriKegiatan();
   });
   document.querySelectorAll('[data-hapus-foto]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -1146,7 +1184,8 @@ function pasangAdmin() {
       jenis: el('inKegiatanJenis').value.trim() || 'Kegiatan Sekolah',
       tanggal: el('inKegiatanTanggal').value.trim(),
       deskripsi: el('inKegiatanDeskripsi').value.trim(),
-      foto: fotoKegiatanBaru
+      foto: fotoGaleriKegiatan[0] || '',
+      galeri: fotoGaleriKegiatan.slice()
     }, 'judul', 'Judul kegiatan wajib diisi.');
   });
   el('btnSimpanPengumuman').addEventListener('click', function () {
@@ -1594,7 +1633,16 @@ function init() {
       return;
     }
     var area = ev.target.closest('[data-denah]');
-    if (area) { denahAktif = area.getAttribute('data-denah'); renderDenah(); }
+    if (area) { denahAktif = area.getAttribute('data-denah'); renderDenah(); return; }
+    var thumb = ev.target.closest('[data-galeri-kegiatan]');
+    if (thumb) {
+      var item = cariItem(konten.kegiatan, thumb.getAttribute('data-galeri-kegiatan'));
+      var fotos = daftarFotoKegiatan(item);
+      var idx = Number(thumb.getAttribute('data-galeri-idx'));
+      var utama = document.querySelector('[data-foto-utama="' + thumb.getAttribute('data-galeri-kegiatan') + '"] img');
+      if (utama && fotos[idx]) utama.src = fotos[idx];
+      thumb.parentElement.querySelectorAll('button').forEach(function (x) { x.classList.toggle('aktif', x === thumb); });
+    }
   });
   muatKontenPengunjung();
 }
