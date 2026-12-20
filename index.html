@@ -150,6 +150,8 @@ footer a{color:var(--emas-terang)}
 @media (max-width:560px){.bilah-simpan-dalam{flex-direction:column;align-items:stretch;gap:7px}.bilah-simpan .status-simpan-lengket{text-align:center}.bilah-simpan button{width:100%}}
 .admin-bagian{background:#fff;border:1px solid var(--garis);border-radius:var(--radius);padding:18px;margin-bottom:16px}
 .admin-bagian>h3{color:var(--utama-gelap);border-bottom:2px solid var(--emas-terang);padding-bottom:8px}
+.btn-simpan-bagian{display:block;width:100%;margin-top:16px;font-size:1.05rem;padding:15px 20px;min-height:54px}
+.btn-simpan-bagian:disabled{opacity:.6}
 label.isian{display:block;font-weight:700;font-size:.9rem;margin:12px 0 5px}
 input[type="text"],input[type="date"],input[type="number"],select,textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--garis);border-radius:10px;background:#fff;color:var(--teks)}
 textarea{min-height:90px;resize:vertical}
@@ -387,10 +389,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
         <h3>🎨 Tampilan &amp; Teks Utama</h3>
         <div style="border:2px solid var(--emas);border-radius:var(--radius);padding:14px;margin-bottom:16px">
           <label class="isian" for="inFotoBeranda" style="font-size:1.05rem">📷 Foto Tampilan Awal Website</label>
-          <p class="kecil" style="margin:4px 0 10px">Foto ini tampil paling atas di beranda menggantikan gambar animasi sekolah. Pilih foto sekolah dari HP/komputer, lihat pratinjaunya, lalu tekan tombol Simpan ke Drive Sekolah yang selalu terlihat di bawah layar.</p>
+          <p class="kecil" style="margin:4px 0 10px">Foto ini tampil paling atas di beranda menggantikan gambar animasi sekolah. Pilih foto sekolah dari HP/komputer, lihat pratinjaunya, lalu tekan tombol 💾 Simpan di bawah kotak ini.</p>
           <input type="file" id="inFotoBeranda" accept="image/*">
           <img class="pratinjau" id="pratinjauFotoBeranda" alt="Pratinjau foto tampilan awal website" hidden>
           <div><button class="btn btn-bahaya btn-kecil" type="button" data-hapus-foto="fotoBeranda">Hapus foto tampilan awal</button></div>
+          <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
         </div>
         <label class="isian" for="inMotto">Motto sekolah</label>
         <input type="text" id="inMotto" maxlength="80">
@@ -422,7 +425,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
             <img class="pratinjau" id="pratinjauFotoPrestasi" alt="Pratinjau foto prestasi" hidden>
             <div><button class="btn btn-bahaya btn-kecil" type="button" data-hapus-foto="fotoPrestasi">Hapus foto prestasi</button></div></div>
         </div>
-        <p class="kecil">Foto otomatis diperkecil maksimal 800px agar file website tetap ringan. Perubahan langsung terlihat di halaman ini sebagai pratinjau; pengunjung baru melihatnya setelah disimpan ke Drive Sekolah di bagian paling bawah.</p>
+        <p class="kecil">Foto otomatis diperkecil maksimal 800px agar file website tetap ringan. Perubahan langsung terlihat di halaman ini sebagai pratinjau; pengunjung baru melihatnya setelah menekan tombol Simpan.</p>
+        <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
       </div>
 
       <div class="admin-bagian">
@@ -448,6 +452,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
           <button class="btn btn-garis" id="btnBatalKegiatan" type="button" hidden>Batal Edit</button>
         </p>
         <div class="daftar-admin" id="daftarAdminKegiatan"></div>
+        <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
       </div>
 
       <div class="admin-bagian">
@@ -464,6 +469,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
           <button class="btn btn-garis" id="btnBatalPengumuman" type="button" hidden>Batal Edit</button>
         </p>
         <div class="daftar-admin" id="daftarAdminPengumuman"></div>
+        <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
       </div>
 
       <div class="admin-bagian">
@@ -486,6 +492,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
           <button class="btn btn-garis" id="btnBatalGuru" type="button" hidden>Batal Edit</button>
         </p>
         <div class="daftar-admin" id="daftarAdminGuru"></div>
+        <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
       </div>
 
       <div class="admin-bagian">
@@ -507,6 +514,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
           <button class="btn btn-garis" id="btnBatalPrestasi" type="button" hidden>Batal Edit</button>
         </p>
         <div class="daftar-admin" id="daftarAdminPrestasi"></div>
+        <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
       </div>
 
 
@@ -528,6 +536,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
           <button class="btn btn-garis" id="btnBatalDenah" type="button" hidden>Batal Edit</button>
         </p>
         <div class="daftar-admin" id="daftarAdminDenah"></div>
+        <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
       </div>
 
       <div class="admin-bagian" id="bagianAdminTambahan">
@@ -535,7 +544,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
         <div id="isiAdminTambahan">
           <p class="kecil">Admin utama dapat mendaftarkan email admin lain. Admin tambahan masuk dengan
             akun Google email tersebut dan dapat mengedit website. Setelah menambah atau menghapus admin,
-            tekan tombol <strong>Simpan ke Drive Sekolah</strong> yang selalu terlihat di bawah layar agar daftar admin dan izin
+            tekan tombol <strong>💾 Simpan</strong> di bagian ini agar daftar admin dan izin
             file Drive ikut diperbarui.</p>
           <label class="isian" for="inEmailAdminBaru">Email admin tambahan</label>
           <input type="email" id="inEmailAdminBaru" maxlength="120" placeholder="nama@gmail.com">
@@ -543,6 +552,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
             <button class="btn btn-utama" id="btnTambahAdmin" type="button">+ Tambah Admin</button>
           </p>
           <div class="daftar-admin" id="daftarAdminTambahan"></div>
+          <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
         </div>
         <p class="kecil" id="catatanAdminTambahan" hidden>Hanya admin utama sekolah yang dapat menambah atau menghapus admin tambahan.</p>
       </div>
@@ -753,7 +763,7 @@ function perbaruiStatusSimpan() {
     lengket.classList.toggle('belum', kotor);
   }
   if (el('statusKotor')) {
-    el('statusKotor').textContent = kotor ? '⚠️ Ada perubahan yang belum disimpan ke Drive Sekolah. Tekan tombol “Simpan ke Drive Sekolah” yang selalu terlihat di bawah layar.' : '';
+    el('statusKotor').textContent = kotor ? '⚠️ Ada perubahan yang belum disimpan ke Drive Sekolah. Tekan tombol “💾 Simpan” di bagian yang diubah.' : '';
   }
 }
 function tandaiKotor() { kotor = true; perbaruiStatusSimpan(); }
@@ -1136,7 +1146,7 @@ function pasangAdmin() {
     konten.adminTambahan = daftarAdminBersih((konten.adminTambahan || []).concat([em]));
     el('inEmailAdminBaru').value = '';
     tandaiKotor(); renderSemua();
-    window.alert('Admin tambahan ' + em + ' ditambahkan. Tekan tombol Simpan ke Drive Sekolah di bawah layar agar admin tersebut dapat masuk dan mengedit.');
+    window.alert('Admin tambahan ' + em + ' ditambahkan. Tekan tombol 💾 Simpan agar admin tersebut dapat masuk dan mengedit.');
   });
   [['btnBatalKegiatan', 'kegiatan'], ['btnBatalPengumuman', 'pengumuman'],
    ['btnBatalGuru', 'guru'], ['btnBatalPrestasi', 'prestasi'], ['btnBatalDenah', 'denah']].forEach(function (p) {
@@ -1160,6 +1170,7 @@ function pasangAdmin() {
   el('btnKeluarAdmin').addEventListener('click', keluarAdmin);
   el('btnSimpanDrive').addEventListener('click', simpanKeDrive);
   el('btnSimpanLengket').addEventListener('click', simpanKeDrive);
+  document.querySelectorAll('[data-simpan-drive]').forEach(function (b) { b.addEventListener('click', simpanKeDrive); });
   perbaruiStatusSimpan();
   el('btnPilihFileDrive').addEventListener('click', pilihFileWebsiteDrive);
   el('btnSalinId').addEventListener('click', salinIdFile);
@@ -1423,6 +1434,7 @@ function simpanKeDrive() {
   var tombol = el('btnSimpanDrive');
   var tombolLengket = el('btnSimpanLengket');
   tombol.disabled = true;
+  document.querySelectorAll('[data-simpan-drive]').forEach(function (b) { b.disabled = true; b.textContent = '⏳ Menyimpan…'; });
   if (tombolLengket) { tombolLengket.disabled = true; tombolLengket.textContent = '⏳ Menyimpan…'; }
   if (el('statusSimpanLengket')) el('statusSimpanLengket').textContent = '⏳ Menyimpan ke Drive Sekolah…';
   tampilStatus('statusSimpan', 'info', '⏳ Menyimpan isi website ke Drive Sekolah…');
@@ -1458,6 +1470,7 @@ function simpanKeDrive() {
     tampilStatus('statusSimpan', 'gagal', '❌ Gagal menyimpan ke Drive Sekolah: ' + e.message + tambahan);
   }).then(function () {
     tombol.disabled = false;
+    document.querySelectorAll('[data-simpan-drive]').forEach(function (b) { b.disabled = false; b.textContent = '💾 Simpan'; });
     if (tombolLengket) { tombolLengket.disabled = false; tombolLengket.textContent = '💾 Simpan ke Drive Sekolah'; }
     perbaruiStatusSimpan();
   });
