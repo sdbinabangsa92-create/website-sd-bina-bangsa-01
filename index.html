@@ -55,7 +55,7 @@ nav.menu a:hover{background:rgba(255,255,255,.18)}
 .beranda h1{font-size:clamp(1.7rem,6vw,2.7rem);margin-bottom:.15em}
 .motto{font-size:clamp(1.05rem,4vw,1.4rem);color:var(--emas-terang);font-style:italic;font-weight:700;letter-spacing:.04em}
 .beranda .pengantar{max-width:640px;margin:12px auto 20px;color:#eaf5ee}
-.foto-beranda{max-width:760px;margin:22px auto 0;border-radius:var(--radius);border:3px solid var(--emas);overflow:hidden}
+.foto-beranda{max-width:860px;margin:0 auto 22px;border-radius:var(--radius);border:3px solid var(--emas);overflow:hidden}
 .foto-beranda img{width:100%;max-height:380px;object-fit:cover}
 .btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:11px 22px;text-decoration:none;font-size:.95rem}
 .btn-emas{background:var(--emas);color:#2b2100}
@@ -201,6 +201,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
 
 <div class="beranda" id="beranda">
   <div class="wrap">
+    <div class="foto-beranda" id="fotoBerandaKotak" hidden><img id="fotoBeranda" alt="Foto sekolah SD Bina Bangsa 01"></div>
     <div class="logo-besar" id="logoBesar" aria-hidden="true">🏫</div>
     <h1>SD Bina Bangsa 01</h1>
     <div class="motto" id="mottoBeranda">Excellent &amp; Trustworthy</div>
@@ -210,7 +211,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
       <a class="btn btn-emas" href="#ppdb">Info PPDB</a>
       <a class="btn btn-putih" href="https://sdbinabangsa92-create.github.io/aplikasi-guru-sd-binabangsa-01/">Buka Aplikasi Guru</a>
     </div>
-    <div class="foto-beranda" id="fotoBerandaKotak" hidden><img id="fotoBeranda" alt="Foto kegiatan SD Bina Bangsa 01"></div>
   </div>
 </div>
 
@@ -371,6 +371,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
 
       <div class="admin-bagian">
         <h3>🎨 Tampilan &amp; Teks Utama</h3>
+        <div style="border:2px solid var(--emas);border-radius:var(--radius);padding:14px;margin-bottom:16px">
+          <label class="isian" for="inFotoBeranda" style="font-size:1.05rem">📷 Foto Tampilan Awal Website</label>
+          <p class="kecil" style="margin:4px 0 10px">Foto ini tampil paling atas di beranda menggantikan gambar animasi sekolah. Pilih foto sekolah dari HP/komputer, lihat pratinjaunya, lalu simpan ke Drive Sekolah di bagian paling bawah.</p>
+          <input type="file" id="inFotoBeranda" accept="image/*">
+          <img class="pratinjau" id="pratinjauFotoBeranda" alt="Pratinjau foto tampilan awal website" hidden>
+          <div><button class="btn btn-bahaya btn-kecil" type="button" data-hapus-foto="fotoBeranda">Hapus foto tampilan awal</button></div>
+        </div>
         <label class="isian" for="inMotto">Motto sekolah</label>
         <input type="text" id="inMotto" maxlength="80">
         <label class="isian">Warna tema website</label>
@@ -392,10 +399,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
             <input type="file" id="inLogo" accept="image/*">
             <img class="pratinjau" id="pratinjauLogo" alt="Pratinjau logo" hidden>
             <div><button class="btn btn-bahaya btn-kecil" type="button" data-hapus-foto="logo">Hapus logo</button></div></div>
-          <div><label class="isian" for="inFotoBeranda">Ganti foto beranda</label>
-            <input type="file" id="inFotoBeranda" accept="image/*">
-            <img class="pratinjau" id="pratinjauFotoBeranda" alt="Pratinjau foto beranda" hidden>
-            <div><button class="btn btn-bahaya btn-kecil" type="button" data-hapus-foto="fotoBeranda">Hapus foto beranda</button></div></div>
           <div><label class="isian" for="inFotoKepsek">Ganti foto kepala sekolah</label>
             <input type="file" id="inFotoKepsek" accept="image/*">
             <img class="pratinjau" id="pratinjauFotoKepsek" alt="Pratinjau foto kepala sekolah" hidden>
@@ -754,6 +757,7 @@ function renderSemua() {
   el('logoKecil').innerHTML = logo ? '<img src="' + logo + '" alt="">' : '🏫';
   var fb = srcAman(konten.fotoBeranda);
   el('fotoBerandaKotak').hidden = !fb;
+  el('logoBesar').hidden = !!fb;
   if (fb) el('fotoBeranda').src = fb;
   var fp = srcAman(konten.fotoPrestasi);
   el('fotoPrestasiKotak').hidden = !fp;
