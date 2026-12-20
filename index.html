@@ -1550,8 +1550,7 @@ function tanganiToken(respon) {
     /* Daftar admin mungkin belum termuat: ambil konten Drive terbaru dulu. */
     var id = String(CFG.WEBSITE_FILE_ID || '').trim();
     if (!id) { tolak(); return; }
-    fetch('https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    ambilKontenPublik(id)
       .then(function (data) {
         konten = normalisasiKonten(data);
         sumberKonten = 'drive';
@@ -1763,8 +1762,7 @@ function simpanKeDrive() {
   var idTerbaru = String(CFG.WEBSITE_FILE_ID || fileWebsiteId || '').trim();
   if (idTerbaru && emailAdminAktif !== SCHOOL_EMAIL) {
     tampilStatus('statusSimpan', 'info', 'Memeriksa daftar admin terdaftar…');
-    fetch('https://drive.usercontent.google.com/download?id=' + encodeURIComponent(idTerbaru) + '&export=download', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    ambilKontenPublik(idTerbaru)
       .then(function (data) {
         var terbaru = normalisasiKonten(data);
         if (!adalahAdmin(emailAdminAktif, terbaru.adminTambahan)) {
@@ -1828,14 +1826,29 @@ function simpanKeDriveLanjut() {
 }
 
 /* ---------- Pengunjung: muat konten dari Drive ---------- */
+/* Ambil konten publik tanpa login; coba beberapa alamat resmi Drive. */
+function ambilKontenPublik(id) {
+  var alamat = [
+    'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download'
+  ];
+  if (CFG.GOOGLE_API_KEY) {
+    alamat.push('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) +
+      '?alt=media&key=' + encodeURIComponent(CFG.GOOGLE_API_KEY));
+  }
+  alamat.push('https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id));
+  function coba(i) {
+    if (i >= alamat.length) return Promise.reject(new Error('Konten publik belum dapat dibaca'));
+    return fetch(alamat[i], { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).catch(function () { return coba(i + 1); });
+  }
+  return coba(0);
+}
 function muatKontenPengunjung() {
   var id = String(CFG.WEBSITE_FILE_ID || '').trim();
   if (!id) { sumberKonten = 'awal'; renderSemua(); return; }
-  fetch('https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download', { cache: 'no-store' })
-    .then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    })
+  ambilKontenPublik(id)
     .then(function (data) {
       if (emailAdminAktif && kotor) return; /* jangan timpa editan admin yang belum disimpan */
       konten = normalisasiKonten(data);
