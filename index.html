@@ -94,8 +94,6 @@ nav.menu a:hover{background:rgba(255,255,255,.18)}
 .stat{background:var(--kartu);border:1px solid var(--garis);border-top:4px solid var(--emas);border-radius:var(--radius);box-shadow:var(--bayangan);text-align:center;padding:16px 8px}
 .stat b{display:block;font-size:1.7rem;color:var(--utama-gelap)}
 .stat span{font-size:.85rem;color:var(--redup);font-weight:600}
-.rombel{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 4px}
-.rombel span{background:var(--utama-lembut);color:var(--utama-gelap);font-weight:700;font-size:.82rem;border-radius:8px;padding:4px 9px}
 /* Bagian */
 section.bagian{padding:38px 0 10px}
 .judul-bagian{text-align:center;margin-bottom:20px}
@@ -272,7 +270,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
     <div class="stat"><b>6</b><span>Tingkat Kelas</span></div>
     <div class="stat"><b>4</b><span>Rombel per Tingkat</span></div>
   </div>
-  <div class="rombel" id="daftarRombel" aria-label="Daftar rombel"></div>
 </div>
 
 <section class="bagian" id="sambutan">
@@ -1095,12 +1092,6 @@ function renderDenah() {
   var aktif = daftar.filter(function (a) { return a.id === denahAktif; })[0] || daftar[0];
   el('denahInfo').innerHTML = '<h3>' + esc(aktif.ikon || '🏫') + ' ' + esc(aktif.nama) + '</h3><p style="margin:0">' + esc(aktif.ket) + '</p>';
 }
-function renderRombel() {
-  var html = '';
-  for (var t = 1; t <= 6; t++) for (var i = 0; i < 4; i++) html += '<span>' + t + 'ABCD'[i] + '</span>';
-  el('daftarRombel').innerHTML = html;
-}
-
 /* ---------- Foto: perkecil maks 800px ---------- */
 function perkecilFoto(file) {
   return new Promise(function (resolve, reject) {
@@ -1885,7 +1876,6 @@ function muatKontenPengunjung() {
 
 /* ---------- Inisialisasi ---------- */
 function init() {
-  renderRombel();
   renderSemua();
   pasangAdmin();
   el('btnLoginAdmin').addEventListener('click', loginAdmin);
