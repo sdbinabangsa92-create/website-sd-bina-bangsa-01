@@ -52,6 +52,7 @@ nav.menu a:hover{background:rgba(255,255,255,.18)}
 .beranda::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--emas),var(--emas-terang),var(--emas))}
 .logo-besar{width:128px;height:128px;margin:0 auto 16px;border-radius:50%;background:#fff;border:4px solid var(--emas);display:flex;align-items:center;justify-content:center;font-size:64px;overflow:hidden;box-shadow:var(--bayangan)}
 .logo-besar img{width:100%;height:100%;object-fit:cover}
+.logo-besar[hidden]{display:none}
 .beranda h1{font-size:clamp(1.7rem,6vw,2.7rem);margin-bottom:.15em}
 .motto{font-size:clamp(1.05rem,4vw,1.4rem);color:var(--emas-terang);font-style:italic;font-weight:700;letter-spacing:.04em}
 .beranda .pengantar{max-width:640px;margin:12px auto 20px;color:#eaf5ee}
@@ -188,7 +189,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
   <div class="wrap atas-dalam">
     <div class="logo-kecil" id="logoKecil" aria-hidden="true">🏫</div>
     <div class="atas-judul">
-      <strong>SD Bina Bangsa 01</strong>
+      <strong id="namaSekolahAtas">SD Bina Bangsa 01</strong>
       <span id="mottoAtas">Excellent &amp; Trustworthy</span>
     </div>
   </div>
@@ -213,9 +214,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
   <div class="wrap">
     <div class="foto-beranda" id="fotoBerandaKotak" hidden><img id="fotoBeranda" alt="Foto sekolah SD Bina Bangsa 01"></div>
     <div class="logo-besar" id="logoBesar" aria-hidden="true">🏫</div>
-    <h1>SD Bina Bangsa 01</h1>
+    <h1 id="namaSekolahBeranda">SD Bina Bangsa 01</h1>
     <div class="motto" id="mottoBeranda">Excellent &amp; Trustworthy</div>
-    <p class="pengantar">Selamat datang di website resmi SD Bina Bangsa 01. Di sini Bapak/Ibu dapat melihat data guru dan staf, prestasi siswa, denah sekolah, kegiatan dan ekstrakurikuler, pengumuman, serta informasi PPDB.</p>
+    <p class="pengantar" id="teksPembuka">Selamat datang di website resmi SD Bina Bangsa 01. Di sini Bapak/Ibu dapat melihat data guru dan staf, prestasi siswa, denah sekolah, kegiatan dan ekstrakurikuler, pengumuman, serta informasi PPDB.</p>
     <p id="sumberKonten"></p>
     <div class="beranda-tombol">
       <a class="btn btn-emas" href="#ppdb">Info PPDB</a>
@@ -393,6 +394,21 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
           <input type="file" id="inFotoBeranda" accept="image/*">
           <img class="pratinjau" id="pratinjauFotoBeranda" alt="Pratinjau foto tampilan awal website" hidden>
           <div><button class="btn btn-bahaya btn-kecil" type="button" data-hapus-foto="fotoBeranda">Hapus foto tampilan awal</button></div>
+          <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
+        </div>
+        <div style="border:2px solid var(--emas);border-radius:var(--radius);padding:14px;margin-bottom:16px">
+          <label class="isian" style="font-size:1.05rem">🏫 Gambar Lingkaran, Nama &amp; Teks Selamat Datang</label>
+          <p class="kecil" style="margin:4px 0 10px">Bagian di bawah foto utama/lambang sekolah: gambar animasi sekolah dalam lingkaran, nama sekolah, motto, dan teks selamat datang. Semuanya bisa diubah di sini.</p>
+          <label class="isian" for="inGambarLingkaran">Ganti gambar lingkaran dengan foto/logo</label>
+          <input type="file" id="inGambarLingkaran" accept="image/*">
+          <img class="pratinjau" id="pratinjauGambarLingkaran" alt="Pratinjau gambar lingkaran" hidden>
+          <div><button class="btn btn-bahaya btn-kecil" type="button" data-hapus-foto="gambarLingkaran">Hapus foto lingkaran (kembali ke logo/animasi)</button></div>
+          <label class="isian" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="inTampilLingkaran" style="width:auto"> Tampilkan gambar lingkaran di beranda</label>
+          <p class="kecil" style="margin:2px 0 10px">Hilangkan centang bila gambar lingkaran mau dihilangkan sama sekali.</p>
+          <label class="isian" for="inNamaSekolah">Nama sekolah</label>
+          <input type="text" id="inNamaSekolah" maxlength="80">
+          <label class="isian" for="inTeksPembuka">Teks selamat datang / pembuka beranda</label>
+          <textarea id="inTeksPembuka" rows="4" maxlength="600"></textarea>
           <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
         </div>
         <label class="isian" for="inMotto">Motto sekolah</label>
@@ -581,7 +597,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
 <footer>
   <div class="wrap">
     <p style="font-size:34px;margin:0" aria-hidden="true">🏫</p>
-    <p><strong>SD Bina Bangsa 01</strong></p>
+    <p><strong id="namaSekolahKaki">SD Bina Bangsa 01</strong></p>
     <p class="motto" id="mottoKaki">Excellent &amp; Trustworthy</p>
     <p class="kecil" style="color:#bcd8c6">24 rombel kelas 1A–6D · <a href="https://sdbinabangsa92-create.github.io/aplikasi-guru-sd-binabangsa-01/">Aplikasi Guru</a> · <a href="#admin">Login Admin</a></p>
   </div>
@@ -622,6 +638,10 @@ function kontenKosong() {
     versi: 2,
     dataContoh: false,
     tema: 'hijau',
+    namaSekolah: 'SD Bina Bangsa 01',
+    teksPembuka: 'Selamat datang di website resmi SD Bina Bangsa 01. Di sini Bapak/Ibu dapat melihat data guru dan staf, prestasi siswa, denah sekolah, kegiatan dan ekstrakurikuler, pengumuman, serta informasi PPDB.',
+    gambarLingkaran: '',
+    tampilLingkaran: true,
     motto: 'Excellent & Trustworthy',
     logo: '',
     fotoBeranda: '',
@@ -681,6 +701,10 @@ function normalisasiKonten(masuk) {
   k.versi = 2;
   k.dataContoh = false;
   k.tema = TEMA_DAFTAR.some(function (t) { return t.id === masuk.tema; }) ? masuk.tema : 'hijau';
+  k.namaSekolah = teksBersih(masuk.namaSekolah, 80) || dasar.namaSekolah;
+  k.teksPembuka = teksBersih(masuk.teksPembuka, 600) || dasar.teksPembuka;
+  k.gambarLingkaran = srcAman(masuk.gambarLingkaran) ? String(masuk.gambarLingkaran) : '';
+  k.tampilLingkaran = masuk.tampilLingkaran !== false;
   k.motto = teksBersih(masuk.motto, 80) || dasar.motto;
   k.logo = srcAman(masuk.logo) ? String(masuk.logo) : '';
   k.fotoBeranda = srcAman(masuk.fotoBeranda) ? String(masuk.fotoBeranda) : '';
@@ -780,11 +804,17 @@ function renderSemua() {
   el('mottoBeranda').textContent = konten.motto;
   el('mottoKaki').textContent = konten.motto;
   var logo = srcAman(konten.logo);
-  el('logoBesar').innerHTML = logo ? '<img src="' + logo + '" alt="Logo SD Bina Bangsa 01">' : '🏫';
+  el('namaSekolahAtas').textContent = konten.namaSekolah;
+  el('namaSekolahBeranda').textContent = konten.namaSekolah;
+  el('namaSekolahKaki').textContent = konten.namaSekolah;
+  document.title = konten.namaSekolah + ' — ' + konten.motto;
+  el('teksPembuka').textContent = konten.teksPembuka;
+  var lingkaran = srcAman(konten.gambarLingkaran) || logo;
+  el('logoBesar').innerHTML = lingkaran ? '<img src="' + lingkaran + '" alt="Logo ' + esc(konten.namaSekolah) + '">' : '🏫';
   el('logoKecil').innerHTML = logo ? '<img src="' + logo + '" alt="">' : '🏫';
   var fb = srcAman(konten.fotoBeranda);
   el('fotoBerandaKotak').hidden = !fb;
-  el('logoBesar').hidden = !!fb;
+  el('logoBesar').hidden = !konten.tampilLingkaran;
   if (fb) el('fotoBeranda').src = fb;
   var fp = srcAman(konten.fotoPrestasi);
   el('fotoPrestasiKotak').hidden = !fp;
@@ -921,13 +951,16 @@ function sembunyiStatus(id) { el(id).className = 'status'; el(id).textContent = 
 
 /* ---------- Panel admin: isi formulir & daftar ---------- */
 function isiFormulirAdmin() {
+  el('inNamaSekolah').value = konten.namaSekolah;
+  el('inTeksPembuka').value = konten.teksPembuka;
+  el('inTampilLingkaran').checked = konten.tampilLingkaran !== false;
   el('inMotto').value = konten.motto;
   el('inNamaKepsek').value = konten.sambutan.nama;
   el('inJabatanKepsek').value = konten.sambutan.jabatan;
   el('inSambutan').value = konten.sambutan.teks;
   el('inVisi').value = konten.visi;
   el('inMisi').value = konten.misi;
-  [['pratinjauLogo', konten.logo], ['pratinjauFotoBeranda', konten.fotoBeranda],
+  [['pratinjauLogo', konten.logo], ['pratinjauGambarLingkaran', konten.gambarLingkaran], ['pratinjauFotoBeranda', konten.fotoBeranda],
    ['pratinjauFotoKepsek', konten.sambutan.foto], ['pratinjauFotoPrestasi', konten.fotoPrestasi]
   ].forEach(function (pasang) {
     var p = el(pasang[0]), src = srcAman(pasang[1]);
@@ -1062,6 +1095,8 @@ function simpanItem(grup, idTersembunyi, data, wajib, pesanWajib) {
 }
 function pasangAdmin() {
   var ikatTeks = [
+    ['inNamaSekolah', function (v) { konten.namaSekolah = v || 'SD Bina Bangsa 01'; }],
+    ['inTeksPembuka', function (v) { konten.teksPembuka = v; }],
     ['inMotto', function (v) { konten.motto = v || 'Excellent & Trustworthy'; }],
     ['inNamaKepsek', function (v) { konten.sambutan.nama = v; }],
     ['inJabatanKepsek', function (v) { konten.sambutan.jabatan = v; }],
@@ -1079,6 +1114,8 @@ function pasangAdmin() {
     tandaiKotor(); isiFormulirAdmin(); renderSemua();
   });
   pasangFoto('inLogo', 'pratinjauLogo', function (d) { konten.logo = d; });
+  pasangFoto('inGambarLingkaran', 'pratinjauGambarLingkaran', function (d) { konten.gambarLingkaran = d; konten.tampilLingkaran = true; el('inTampilLingkaran').checked = true; });
+  el('inTampilLingkaran').addEventListener('change', function () { konten.tampilLingkaran = this.checked; tandaiKotor(); renderSemua(); });
   pasangFoto('inFotoBeranda', 'pratinjauFotoBeranda', function (d) { konten.fotoBeranda = d; });
   pasangFoto('inFotoKepsek', 'pratinjauFotoKepsek', function (d) { konten.sambutan.foto = d; });
   pasangFoto('inFotoPrestasi', 'pratinjauFotoPrestasi', function (d) { konten.fotoPrestasi = d; });
