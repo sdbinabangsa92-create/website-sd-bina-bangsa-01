@@ -778,6 +778,7 @@ function normalisasiKonten(masuk) {
   var versiLama = !(Number(masuk.versi) >= 2);
   var k = {};
   k.versi = 2;
+  k.diperbaruiPada = teksBersih(masuk.diperbaruiPada, 40);
   k.dataContoh = false;
   k.tema = TEMA_DAFTAR.some(function (t) { return t.id === masuk.tema; }) ? masuk.tema : 'hijau';
   k.namaSekolah = teksBersih(masuk.namaSekolah, 80) || dasar.namaSekolah;
@@ -1847,12 +1848,28 @@ function ambilKontenPublik(id) {
 }
 function muatKontenPengunjung() {
   var id = String(CFG.WEBSITE_FILE_ID || '').trim();
+  /* Salinan publik di repo yang sama dimuat duluan agar tamu langsung
+     melihat isi admin tanpa menunggu unduhan Drive yang besar/lambat.
+     Drive tetap diambil di latar untuk isi yang lebih baru. */
+  fetch('konten-publik.json', { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (data) {
+    if (emailAdminAktif && kotor) return;
+    if (sumberKonten === 'drive') return;
+    konten = normalisasiKonten(data);
+    sumberKonten = 'publik';
+    renderSemua();
+    if (emailAdminAktif) isiFormulirAdmin();
+  }).catch(function () {});
   if (!id) { sumberKonten = 'awal'; renderSemua(); return; }
   ambilKontenPublik(id)
     .catch(function () { return new Promise(function (r) { setTimeout(r, 2500); }).then(function () { return ambilKontenPublik(id); }); })
     .catch(function () { return new Promise(function (r) { setTimeout(r, 5000); }).then(function () { return ambilKontenPublik(id); }); })
     .then(function (data) {
       if (emailAdminAktif && kotor) return; /* jangan timpa editan admin yang belum disimpan */
+      if (sumberKonten === 'publik' && data && data.diperbaruiPada && konten.diperbaruiPada &&
+          String(data.diperbaruiPada) < String(konten.diperbaruiPada)) return;
       konten = normalisasiKonten(data);
       sumberKonten = 'drive';
       fileWebsiteId = id;
