@@ -433,11 +433,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
         <div class="bilah-simpan-dalam">
           <div class="status-simpan-lengket" id="statusSimpanLengket">✅ Semua perubahan sudah tersimpan</div>
           <button class="btn btn-emas" id="btnSimpanLengket" type="button">💾 Simpan ke Drive Sekolah</button>
+          <button class="btn" id="btnKeluarLengket" type="button" style="background:#b3261e;color:#fff">🚪 Keluar</button>
         </div>
       </div>
       <div class="kartu" style="margin-bottom:16px">
-        <p style="margin:0">✅ Masuk sebagai admin: <strong id="emailAdmin"></strong>
-          <button class="btn btn-garis btn-kecil" id="btnKeluarAdmin" type="button" style="margin-left:8px">Keluar</button></p>
+        <p style="margin:0">✅ Masuk sebagai admin: <strong id="emailAdmin"></strong></p>
+        <button class="btn" id="btnKeluarAdmin" type="button" style="margin-top:12px;width:100%;background:#b3261e;color:#fff;font-size:1.05rem;padding:14px">🚪 Keluar / Log Out Admin</button>
+        <p class="kecil" style="margin:8px 0 0">Setelah keluar, website tampil sebagai pengunjung/tamu biasa, sama seperti yang dilihat orang lain.</p>
         <p class="kecil" id="statusMuatAdmin" style="margin:8px 0 0"></p>
         <p class="kecil" id="statusKotor" style="margin:4px 0 0;font-weight:700"></p>
       </div>
@@ -1479,6 +1481,7 @@ function pasangAdmin() {
     else if (hapus) hapusItem(hapus.getAttribute('data-hapus'), hapus.getAttribute('data-id'));
   });
   el('btnKeluarAdmin').addEventListener('click', keluarAdmin);
+  if (el('btnKeluarLengket')) el('btnKeluarLengket').addEventListener('click', keluarAdmin);
   el('btnSimpanDrive').addEventListener('click', simpanKeDrive);
   el('btnSimpanLengket').addEventListener('click', simpanKeDrive);
   document.querySelectorAll('[data-simpan-drive]').forEach(function (b) { b.addEventListener('click', simpanKeDrive); });
@@ -1564,10 +1567,12 @@ function keluarAdmin() {
   if (tokenAdmin && window.google && google.accounts && google.accounts.oauth2) {
     google.accounts.oauth2.revoke(tokenAdmin, function () {});
   }
-  tokenAdmin = ''; emailAdminAktif = '';
+  tokenAdmin = ''; emailAdminAktif = ''; kotor = false; perbaruiStatusSimpan();
   el('panelAdmin').classList.remove('tampil');
   el('kotakLoginAdmin').style.display = '';
-  tampilStatus('statusLogin', 'info', 'Anda sudah keluar dari panel admin. Website tetap dapat dibuka pengunjung tanpa login.');
+  tampilStatus('statusLogin', 'info', 'Anda sudah keluar dari panel admin. Sekarang website tampil sebagai pengunjung/tamu biasa.');
+  muatKontenPengunjung();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /* ---------- Google Drive ---------- */
