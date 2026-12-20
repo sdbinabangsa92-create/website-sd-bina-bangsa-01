@@ -32,6 +32,26 @@ p{margin:0 0 .8em}
 .kecil{font-size:.88rem;color:var(--redup)}
 .badge{display:inline-block;background:var(--emas-lembut);color:#7a5c00;border:1px solid var(--emas-terang);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;vertical-align:middle}
 .badge-sumber{background:var(--utama-lembut);color:var(--utama-gelap);border-color:var(--garis)}
+/* Teks berjalan paling atas */
+.teks-berjalan{background:var(--emas);color:#2b2100;overflow:hidden;white-space:nowrap;font-weight:800;font-size:.95rem;padding:8px 0;position:relative}
+.teks-berjalan-jalur{display:inline-flex;width:max-content;animation:jalanKiri 22s linear infinite;will-change:transform}
+.teks-berjalan span{display:inline-block;padding-right:48px}
+.teks-berjalan:hover .teks-berjalan-jalur{animation-play-state:paused}
+@keyframes jalanKiri{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.teks-berjalan-jalur{animation:none}}
+/* Slider prestasi */
+.prestasi-slider{position:relative;max-width:760px;margin:0 auto}
+.prestasi-viewport{overflow:hidden;border-radius:var(--radius);touch-action:pan-y}
+.prestasi-track{display:flex;transition:transform .45s ease}
+.prestasi-slide{flex:0 0 100%;padding:2px}
+.prestasi-slide .prestasi-kartu{height:100%;text-align:center;padding:30px 26px}
+.prestasi-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.prestasi-panah{width:46px;height:46px;border-radius:50%;border:2px solid var(--utama);background:#fff;color:var(--utama-gelap);font-size:24px;font-weight:800;cursor:pointer;line-height:1}
+.prestasi-panah:hover{background:var(--utama);color:#fff}
+.prestasi-titik{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:60%}
+.prestasi-titik button{width:12px;height:12px;border-radius:50%;border:2px solid var(--utama);background:#fff;padding:0;cursor:pointer}
+.prestasi-titik button.aktif{background:var(--emas);border-color:var(--emas)}
+.prestasi-hitung{text-align:center;color:var(--redup);font-weight:700;font-size:.88rem;margin-top:8px}
 /* Kepala halaman */
 header.atas{position:sticky;top:0;z-index:50;background:var(--utama-gelap);color:#fff;box-shadow:var(--bayangan)}
 .atas-dalam{display:flex;align-items:center;gap:12px;padding:10px 0}
@@ -194,6 +214,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
 </head>
 <body>
 
+<div class="teks-berjalan" id="teksBerjalanKotak" aria-label="Teks berjalan">
+  <div class="teks-berjalan-jalur" id="teksBerjalanJalur"><span id="teksBerjalan1">Selamat datang di Website SD Bina Bangsa 01</span><span id="teksBerjalan2" aria-hidden="true">Selamat datang di Website SD Bina Bangsa 01</span></div>
+</div>
+
 <header class="atas">
   <div class="wrap atas-dalam">
     <div class="logo-kecil" id="logoKecil" aria-hidden="true">🏫</div>
@@ -283,10 +307,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
 <section class="bagian" id="prestasi">
   <div class="wrap">
     <div class="judul-bagian"><h2>Prestasi Sekolah</h2><div class="garis-emas"></div>
-      </div>
+      <p class="kecil" style="margin-top:8px">Geser atau ketuk panah untuk melihat prestasi lainnya.</p></div>
     <div class="foto-prestasi" id="fotoPrestasiKotak" hidden><img id="fotoPrestasi" alt="Foto prestasi SD Bina Bangsa 01"></div>
     <div class="alat" id="filterPrestasi" role="group" aria-label="Filter prestasi per bidang"></div>
-    <div class="grid" id="daftarPrestasi"></div>
+    <div class="prestasi-slider" id="prestasiSlider">
+      <div class="prestasi-viewport" id="prestasiViewport"><div class="prestasi-track" id="daftarPrestasi"></div></div>
+      <div class="prestasi-nav" id="prestasiNav" hidden>
+        <button type="button" class="prestasi-panah" id="prestasiPrev" aria-label="Prestasi sebelumnya">&#8249;</button>
+        <div class="prestasi-titik" id="prestasiTitik" role="group" aria-label="Pilih prestasi"></div>
+        <button type="button" class="prestasi-panah" id="prestasiNext" aria-label="Prestasi berikutnya">&#8250;</button>
+      </div>
+      <p class="prestasi-hitung" id="prestasiHitung" hidden></p>
+    </div>
   </div>
 </section>
 
@@ -397,6 +429,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
 
       <div class="admin-bagian">
         <h3>🎨 Tampilan &amp; Teks Utama</h3>
+        <div style="border:2px solid var(--emas);border-radius:var(--radius);padding:14px;margin-bottom:16px">
+          <label class="isian" for="inTeksBerjalan" style="font-size:1.05rem">📣 Teks Berjalan Paling Atas</label>
+          <p class="kecil" style="margin:4px 0 10px">Tulisan ini berjalan di bagian paling atas website. Kosongkan bila tidak mau ditampilkan, lalu tekan 💾 Simpan.</p>
+          <input type="text" id="inTeksBerjalan" maxlength="200">
+          <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
+        </div>
         <div style="border:2px solid var(--emas);border-radius:var(--radius);padding:14px;margin-bottom:16px">
           <label class="isian" for="inFotoBeranda" style="font-size:1.05rem">📷 Foto Tampilan Awal Website</label>
           <p class="kecil" style="margin:4px 0 10px">Foto ini tampil paling atas di beranda menggantikan gambar animasi sekolah. Pilih foto sekolah dari HP/komputer, lihat pratinjaunya, lalu tekan tombol 💾 Simpan di bawah kotak ini.</p>
@@ -523,6 +561,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
 
       <div class="admin-bagian">
         <h3>🏆 Prestasi</h3>
+        <p class="kecil">Prestasi dapat ditambah tanpa batas. Pengunjung melihatnya sebagai slider yang bisa digeser kiri-kanan.</p>
         <input type="hidden" id="prestasiId">
         <label class="isian" for="inPrestasiJudul">Judul prestasi</label>
         <input type="text" id="inPrestasiJudul" maxlength="140">
@@ -649,6 +688,7 @@ function kontenKosong() {
     dataContoh: false,
     tema: 'hijau',
     namaSekolah: 'SD Bina Bangsa 01',
+    teksBerjalan: 'Selamat datang di Website SD Bina Bangsa 01',
     teksPembuka: 'Selamat datang di website resmi SD Bina Bangsa 01. Di sini Bapak/Ibu dapat melihat data guru dan staf, prestasi siswa, denah sekolah, kegiatan dan ekstrakurikuler, pengumuman, serta informasi PPDB.',
     gambarLingkaran: '',
     tampilLingkaran: true,
@@ -712,6 +752,7 @@ function normalisasiKonten(masuk) {
   k.dataContoh = false;
   k.tema = TEMA_DAFTAR.some(function (t) { return t.id === masuk.tema; }) ? masuk.tema : 'hijau';
   k.namaSekolah = teksBersih(masuk.namaSekolah, 80) || dasar.namaSekolah;
+  k.teksBerjalan = (masuk.teksBerjalan === undefined) ? dasar.teksBerjalan : teksBersih(masuk.teksBerjalan, 200);
   k.teksPembuka = teksBersih(masuk.teksPembuka, 600) || dasar.teksPembuka;
   k.gambarLingkaran = srcAman(masuk.gambarLingkaran) ? String(masuk.gambarLingkaran) : '';
   k.tampilLingkaran = masuk.tampilLingkaran !== false;
@@ -784,6 +825,7 @@ var konten = kontenKosong();
 var sumberKonten = 'awal'; /* awal | drive | gagal */
 var filterGuruAktif = 'semua';
 var filterPrestasiAktif = 'semua';
+var indeksPrestasi = 0;
 var filterKegiatanAktif = 'semua';
 var denahAktif = '';
 var tokenAdmin = '';
@@ -824,6 +866,11 @@ function renderSemua() {
   el('namaSekolahKaki').textContent = konten.namaSekolah;
   document.title = konten.namaSekolah + ' — ' + konten.motto;
   el('teksPembuka').textContent = konten.teksPembuka;
+  var tb = String(konten.teksBerjalan || '').trim();
+  el('teksBerjalanKotak').hidden = !tb;
+  var tbUlang = tb ? (tb + '  ✦  ' + tb + '  ✦  ' + tb + '  ✦  ') : '';
+  el('teksBerjalan1').textContent = tbUlang;
+  el('teksBerjalan2').textContent = tbUlang;
   var lingkaran = srcAman(konten.gambarLingkaran) || logo;
   el('logoBesar').innerHTML = lingkaran ? '<img src="' + lingkaran + '" alt="Logo ' + esc(konten.namaSekolah) + '">' : '🏫';
   /* Logo kecil di header mengikuti gambar yang diubah admin:
@@ -874,12 +921,28 @@ function renderPrestasi() {
   el('filterPrestasi').innerHTML = chipHtml('semua', 'Semua Bidang', filterPrestasiAktif === 'semua', 'prestasi') +
     bidang.map(function (b) { return chipHtml(b, b, filterPrestasiAktif === b, 'prestasi'); }).join('');
   var daftar = saringPerNilai(konten.prestasi, 'bidang', filterPrestasiAktif);
+  if (indeksPrestasi >= daftar.length) indeksPrestasi = Math.max(0, daftar.length - 1);
+  if (indeksPrestasi < 0) indeksPrestasi = 0;
   el('daftarPrestasi').innerHTML = daftar.length ? daftar.map(function (p) {
-    return '<div class="kartu prestasi-kartu"><div class="piala" aria-hidden="true">🏆</div>' +
+    return '<div class="prestasi-slide"><div class="kartu prestasi-kartu"><div class="piala" aria-hidden="true">🏆</div>' +
       '<h3>' + esc(p.judul) + '</h3>' +
       '<p class="tanggal">' + esc(p.bidang) + (p.tahun ? ' · ' + esc(p.tahun) : '') + '</p>' +
-      '<p>' + esc(p.deskripsi) + '</p></div>';
-  }).join('') : '<p class="kosong">Prestasi sekolah akan segera ditampilkan di sini.</p>';
+      '<p>' + esc(p.deskripsi) + '</p></div></div>';
+  }).join('') : '<div class="prestasi-slide"><p class="kosong">Prestasi sekolah akan segera ditampilkan di sini.</p></div>';
+  el('daftarPrestasi').style.transform = 'translateX(-' + (indeksPrestasi * 100) + '%)';
+  var banyak = daftar.length > 1;
+  el('prestasiNav').hidden = !banyak;
+  el('prestasiHitung').hidden = !daftar.length;
+  el('prestasiHitung').textContent = daftar.length ? ('Prestasi ' + (indeksPrestasi + 1) + ' dari ' + daftar.length) : '';
+  el('prestasiTitik').innerHTML = daftar.map(function (p, i) {
+    return '<button type="button" data-prestasi-idx="' + i + '" class="' + (i === indeksPrestasi ? 'aktif' : '') + '" aria-label="Lihat prestasi ' + (i + 1) + ': ' + esc(p.judul) + '"></button>';
+  }).join('');
+}
+function geserPrestasi(delta) {
+  var daftar = saringPerNilai(konten.prestasi, 'bidang', filterPrestasiAktif);
+  if (daftar.length < 2) return;
+  indeksPrestasi = (indeksPrestasi + delta + daftar.length) % daftar.length;
+  renderPrestasi();
 }
 function renderKegiatan() {
   var jenis = nilaiUnik(konten.kegiatan, 'jenis');
@@ -975,6 +1038,7 @@ function sembunyiStatus(id) { el(id).className = 'status'; el(id).textContent = 
 
 /* ---------- Panel admin: isi formulir & daftar ---------- */
 function isiFormulirAdmin() {
+  el('inTeksBerjalan').value = konten.teksBerjalan || '';
   el('inNamaSekolah').value = konten.namaSekolah;
   el('inTeksPembuka').value = konten.teksPembuka;
   el('inTampilLingkaran').checked = konten.tampilLingkaran !== false;
@@ -1127,6 +1191,7 @@ function simpanItem(grup, idTersembunyi, data, wajib, pesanWajib) {
 }
 function pasangAdmin() {
   var ikatTeks = [
+    ['inTeksBerjalan', function (v) { konten.teksBerjalan = v; }],
     ['inNamaSekolah', function (v) { konten.namaSekolah = v || 'SD Bina Bangsa 01'; }],
     ['inTeksPembuka', function (v) { konten.teksPembuka = v; }],
     ['inMotto', function (v) { konten.motto = v || 'Excellent & Trustworthy'; }],
@@ -1623,12 +1688,30 @@ function init() {
   pasangAdmin();
   el('btnLoginAdmin').addEventListener('click', loginAdmin);
   el('cariGuru').addEventListener('input', renderGuru);
+  el('prestasiPrev').addEventListener('click', function () { geserPrestasi(-1); });
+  el('prestasiNext').addEventListener('click', function () { geserPrestasi(1); });
+  el('prestasiTitik').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-prestasi-idx]');
+    if (!b) return;
+    indeksPrestasi = Number(b.getAttribute('data-prestasi-idx')) || 0;
+    renderPrestasi();
+  });
+  var sentuhX = null;
+  el('prestasiViewport').addEventListener('touchstart', function (ev) {
+    sentuhX = ev.changedTouches && ev.changedTouches[0] ? ev.changedTouches[0].clientX : null;
+  }, { passive: true });
+  el('prestasiViewport').addEventListener('touchend', function (ev) {
+    if (sentuhX === null || !ev.changedTouches || !ev.changedTouches[0]) return;
+    var dx = ev.changedTouches[0].clientX - sentuhX;
+    sentuhX = null;
+    if (Math.abs(dx) > 40) geserPrestasi(dx < 0 ? 1 : -1);
+  }, { passive: true });
   document.addEventListener('click', function (ev) {
     var chip = ev.target.closest('[data-grup]');
     if (chip) {
       var grup = chip.getAttribute('data-grup'), nilai = chip.getAttribute('data-nilai');
       if (grup === 'guru') { filterGuruAktif = nilai; renderGuru(); }
-      else if (grup === 'prestasi') { filterPrestasiAktif = nilai; renderPrestasi(); }
+      else if (grup === 'prestasi') { filterPrestasiAktif = nilai; indeksPrestasi = 0; renderPrestasi(); }
       else if (grup === 'kegiatan') { filterKegiatanAktif = nilai; renderKegiatan(); }
       return;
     }
