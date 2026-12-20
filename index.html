@@ -140,6 +140,10 @@ ul.misi li{margin-bottom:6px}
 .pengumuman-kartu .isi{white-space:pre-line;overflow-wrap:anywhere}
 .foto-prestasi{border-radius:var(--radius);overflow:hidden;margin-bottom:16px;border:3px solid var(--emas)}
 .foto-prestasi img{width:100%;max-height:340px;object-fit:cover}
+.galeri-utama{max-width:820px;margin:0 auto 18px}
+.galeri-utama .prestasi-viewport{border:3px solid var(--emas);background:#fff}
+.galeri-utama-slide{flex:0 0 100%}
+.galeri-utama-slide img{width:100%;height:min(52vw,380px);object-fit:cover;display:block}
 .prestasi-foto{border-radius:var(--radius);overflow:hidden;margin:0 auto 14px;border:3px solid var(--emas);max-width:560px}
 .prestasi-foto img{width:100%;max-height:300px;object-fit:cover;display:block}
 .prestasi-galeri{justify-content:center;padding:0 0 6px}
@@ -311,7 +315,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
   <div class="wrap">
     <div class="judul-bagian"><h2>Prestasi Sekolah</h2><div class="garis-emas"></div>
       <p class="kecil" style="margin-top:8px">Geser atau ketuk panah untuk melihat prestasi lainnya.</p></div>
-    <div class="foto-prestasi" id="fotoPrestasiKotak" hidden><img id="fotoPrestasi" alt="Foto prestasi SD Bina Bangsa 01"></div>
+    <div class="galeri-utama" id="galeriPrestasiUtamaKotak" hidden>
+      <div class="prestasi-viewport" id="galeriUtamaViewport"><div class="prestasi-track" id="galeriPrestasiUtamaTrack"></div></div>
+      <div class="prestasi-nav" id="galeriUtamaNav" hidden>
+        <button type="button" class="prestasi-panah" id="galeriUtamaPrev" aria-label="Foto prestasi sebelumnya">&#8249;</button>
+        <div class="prestasi-titik" id="galeriUtamaTitik" role="group" aria-label="Pilih foto prestasi"></div>
+        <button type="button" class="prestasi-panah" id="galeriUtamaNext" aria-label="Foto prestasi berikutnya">&#8250;</button>
+      </div>
+      <p class="prestasi-hitung" id="galeriUtamaHitung" hidden></p>
+    </div>
     <div class="alat" id="filterPrestasi" role="group" aria-label="Filter prestasi per bidang"></div>
     <div class="prestasi-slider" id="prestasiSlider">
       <div class="prestasi-viewport" id="prestasiViewport"><div class="prestasi-track" id="daftarPrestasi"></div></div>
@@ -486,10 +498,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
             <input type="file" id="inFotoKepsek" accept="image/*">
             <img class="pratinjau" id="pratinjauFotoKepsek" alt="Pratinjau foto kepala sekolah" hidden>
             <div><button class="btn btn-bahaya btn-kecil" type="button" data-hapus-foto="fotoKepsek">Hapus foto kepala sekolah</button></div></div>
-          <div><label class="isian" for="inFotoPrestasi">Ganti foto prestasi</label>
-            <input type="file" id="inFotoPrestasi" accept="image/*">
-            <img class="pratinjau" id="pratinjauFotoPrestasi" alt="Pratinjau foto prestasi" hidden>
-            <div><button class="btn btn-bahaya btn-kecil" type="button" data-hapus-foto="fotoPrestasi">Hapus foto prestasi</button></div></div>
+          <div><label class="isian">Galeri foto prestasi</label>
+            <p class="kecil">Foto besar di bagian Prestasi sekarang berupa galeri yang bisa digeser. Tambah fotonya di panel <strong>🏆 Prestasi</strong> di bawah, pada kotak <strong>Galeri Foto Prestasi (gambar besar)</strong>. Foto baru <strong>menambah</strong>, tidak mengganti foto lama.</p></div>
         </div>
         <p class="kecil">Foto otomatis diperkecil maksimal 800px agar file website tetap ringan. Perubahan langsung terlihat di halaman ini sebagai pratinjau; pengunjung baru melihatnya setelah menekan tombol Simpan.</p>
         <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
@@ -564,6 +574,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
 
       <div class="admin-bagian">
         <h3>🏆 Prestasi</h3>
+        <div style="border:2px solid var(--emas);border-radius:12px;padding:14px;margin-bottom:16px;background:var(--emas-lembut)">
+          <label class="isian" for="inGaleriPrestasiUtama" style="margin-top:0">📷 Galeri Foto Prestasi (gambar besar di bagian Prestasi)</label>
+          <p class="kecil">Pilih banyak foto sekaligus. Setiap foto yang dipilih <strong>ditambahkan</strong> ke galeri dan bisa digeser pengunjung — foto lama <strong>tidak terganti</strong>. Ketuk tanda × pada pratinjau untuk menghapus satu foto. Maksimal 60 foto.</p>
+          <input type="file" id="inGaleriPrestasiUtama" accept="image/*" multiple>
+          <div class="galeri-pratinjau" id="pratinjauGaleriUtama"></div>
+          <button class="btn btn-emas btn-simpan-bagian" type="button" data-simpan-drive>💾 Simpan</button>
+        </div>
         <p class="kecil">Prestasi dapat ditambah tanpa batas. Pengunjung melihatnya sebagai slider yang bisa digeser kiri-kanan.</p>
         <input type="hidden" id="prestasiId">
         <label class="isian" for="inPrestasiJudul">Judul prestasi</label>
@@ -703,6 +720,7 @@ function kontenKosong() {
     logo: '',
     fotoBeranda: '',
     fotoPrestasi: '',
+    galeriPrestasiUtama: [],
     sambutan: { nama: '', jabatan: 'Kepala SD Bina Bangsa 01', foto: '', teks: '' },
     visi: '',
     misi: '',
@@ -767,6 +785,10 @@ function normalisasiKonten(masuk) {
   k.logo = srcAman(masuk.logo) ? String(masuk.logo) : '';
   k.fotoBeranda = srcAman(masuk.fotoBeranda) ? String(masuk.fotoBeranda) : '';
   k.fotoPrestasi = srcAman(masuk.fotoPrestasi) ? String(masuk.fotoPrestasi) : '';
+  var mentahGaleriUtama = Array.isArray(masuk.galeriPrestasiUtama) ? masuk.galeriPrestasiUtama : [];
+  k.galeriPrestasiUtama = mentahGaleriUtama.map(function (f) { return srcAman(f) ? String(f) : ''; }).filter(Boolean).slice(0, 60);
+  if (k.fotoPrestasi && k.galeriPrestasiUtama.indexOf(k.fotoPrestasi) < 0) k.galeriPrestasiUtama.unshift(k.fotoPrestasi);
+  k.fotoPrestasi = k.galeriPrestasiUtama[0] || '';
   var sb = (masuk.sambutan && typeof masuk.sambutan === 'object') ? masuk.sambutan : {};
   k.sambutan = {
     nama: versiLama ? '' : teksBersih(sb.nama, 80),
@@ -840,6 +862,7 @@ var sumberKonten = 'awal'; /* awal | drive | gagal */
 var filterGuruAktif = 'semua';
 var filterPrestasiAktif = 'semua';
 var indeksPrestasi = 0;
+var indeksGaleriUtama = 0;
 var filterKegiatanAktif = 'semua';
 var denahAktif = '';
 var tokenAdmin = '';
@@ -899,9 +922,7 @@ function renderSemua() {
   el('fotoBerandaKotak').hidden = !fb;
   el('logoBesar').hidden = !konten.tampilLingkaran;
   if (fb) el('fotoBeranda').src = fb;
-  var fp = srcAman(konten.fotoPrestasi);
-  el('fotoPrestasiKotak').hidden = !fp;
-  if (fp) el('fotoPrestasi').src = fp;
+  renderGaleriUtama();
   el('sumberKonten').innerHTML = sumberKonten === 'drive'
     ? '<span class="badge badge-sumber">Konten terbaru dari Drive Sekolah</span>' : '';
   /* Sambutan, visi, misi */
@@ -930,6 +951,46 @@ function renderGuru() {
       '<h3>' + esc(g.nama) + '</h3><p class="jabatan">' + esc(g.jabatan) + '</p>' +
       '<span class="kat">' + esc(namaKategori(g.kategori)) + '</span></div>';
   }).join('') : konten.guru.length ? '<p class="kosong">Tidak ada guru/staf yang cocok dengan filter dan pencarian.</p>' : '<p class="kosong">Data guru &amp; staf akan segera ditampilkan di sini.</p>';
+}
+function daftarGaleriUtama() {
+  var d = (Array.isArray(konten.galeriPrestasiUtama) ? konten.galeriPrestasiUtama : []).filter(function (f) { return srcAman(f); });
+  if (srcAman(konten.fotoPrestasi) && d.indexOf(konten.fotoPrestasi) < 0) d.unshift(konten.fotoPrestasi);
+  return d;
+}
+function renderGaleriUtama() {
+  var kotak = el('galeriPrestasiUtamaKotak');
+  if (!kotak) return;
+  var daftar = daftarGaleriUtama();
+  kotak.hidden = !daftar.length;
+  if (indeksGaleriUtama >= daftar.length) indeksGaleriUtama = Math.max(0, daftar.length - 1);
+  if (indeksGaleriUtama < 0) indeksGaleriUtama = 0;
+  el('galeriPrestasiUtamaTrack').innerHTML = daftar.map(function (f, i) {
+    return '<div class="galeri-utama-slide"><img src="' + f + '" alt="Foto prestasi ' + (i + 1) + ' SD Bina Bangsa 01"></div>';
+  }).join('');
+  el('galeriPrestasiUtamaTrack').style.transform = 'translateX(-' + (indeksGaleriUtama * 100) + '%)';
+  el('galeriUtamaNav').hidden = daftar.length < 2;
+  el('galeriUtamaHitung').hidden = !daftar.length;
+  el('galeriUtamaHitung').textContent = daftar.length ? ('Foto prestasi ' + (indeksGaleriUtama + 1) + ' dari ' + daftar.length + ' — geser untuk melihat lainnya') : '';
+  el('galeriUtamaTitik').innerHTML = daftar.map(function (f, i) {
+    return '<button type="button" data-galeri-utama-idx="' + i + '" class="' + (i === indeksGaleriUtama ? 'aktif' : '') + '" aria-label="Lihat foto prestasi ' + (i + 1) + '"></button>';
+  }).join('');
+  renderPratinjauGaleriUtama();
+}
+function geserGaleriUtama(delta) {
+  var daftar = daftarGaleriUtama();
+  if (daftar.length < 2) return;
+  indeksGaleriUtama = (indeksGaleriUtama + delta + daftar.length) % daftar.length;
+  renderGaleriUtama();
+}
+function renderPratinjauGaleriUtama() {
+  var kotak = el('pratinjauGaleriUtama');
+  if (!kotak) return;
+  var daftar = daftarGaleriUtama();
+  kotak.innerHTML = daftar.map(function (f, i) {
+    return '<div class="galeri-item"><img src="' + f + '" alt="Foto prestasi ' + (i + 1) + '">' +
+      '<button type="button" data-hapus-galeri-utama="' + i + '" aria-label="Hapus foto prestasi ' + (i + 1) + '">×</button>' +
+      '<span>Foto ' + (i + 1) + '</span></div>';
+  }).join('') + (daftar.length ? '<p class="kecil" style="width:100%;margin:2px 0 0">' + daftar.length + ' foto di galeri. Pilih foto lagi untuk menambah, lalu tekan tombol 💾 Simpan di kotak ini.</p>' : '<p class="kecil" style="width:100%;margin:2px 0 0">Belum ada foto galeri prestasi.</p>');
 }
 function renderPrestasi() {
   var bidang = nilaiUnik(konten.prestasi, 'bidang');
@@ -1070,7 +1131,7 @@ function isiFormulirAdmin() {
   el('inVisi').value = konten.visi;
   el('inMisi').value = konten.misi;
   [['pratinjauLogo', konten.logo], ['pratinjauGambarLingkaran', konten.gambarLingkaran], ['pratinjauFotoBeranda', konten.fotoBeranda],
-   ['pratinjauFotoKepsek', konten.sambutan.foto], ['pratinjauFotoPrestasi', konten.fotoPrestasi]
+   ['pratinjauFotoKepsek', konten.sambutan.foto]
   ].forEach(function (pasang) {
     var p = el(pasang[0]), src = srcAman(pasang[1]);
     p.hidden = !src; if (src) p.src = src;
@@ -1080,6 +1141,7 @@ function isiFormulirAdmin() {
       '" data-tema="' + esc(t.id) + '" style="background:' + t.warna + '">' + esc(t.nama) + '</button>';
   }).join('');
   renderDaftarAdmin();
+  renderPratinjauGaleriUtama();
 }
 function itemAdminHtml(judul, sub, grup, id) {
   return '<div class="item-admin"><div class="info"><strong>' + esc(judul) + '</strong>' +
@@ -1248,7 +1310,32 @@ function pasangAdmin() {
   el('inTampilLingkaran').addEventListener('change', function () { konten.tampilLingkaran = this.checked; tandaiKotor(); renderSemua(); });
   pasangFoto('inFotoBeranda', 'pratinjauFotoBeranda', function (d) { konten.fotoBeranda = d; });
   pasangFoto('inFotoKepsek', 'pratinjauFotoKepsek', function (d) { konten.sambutan.foto = d; });
-  pasangFoto('inFotoPrestasi', 'pratinjauFotoPrestasi', function (d) { konten.fotoPrestasi = d; });
+  el('inGaleriPrestasiUtama').addEventListener('change', function () {
+    var berkas = Array.prototype.slice.call(this.files || []);
+    this.value = '';
+    if (!berkas.length) return;
+    if (!Array.isArray(konten.galeriPrestasiUtama)) konten.galeriPrestasiUtama = daftarGaleriUtama();
+    var sisa = 60 - konten.galeriPrestasiUtama.length;
+    if (sisa <= 0) { window.alert('Galeri foto prestasi maksimal 60 foto. Hapus foto lama dulu bila ingin menambah.'); return; }
+    if (berkas.length > sisa) { window.alert('Hanya ' + sisa + ' foto pertama yang ditambahkan (maksimal 60 foto galeri prestasi).'); berkas = berkas.slice(0, sisa); }
+    Promise.all(berkas.map(function (f) { return perkecilFoto(f).catch(function () { return ''; }); })).then(function (hasil) {
+      var bagus = hasil.filter(Boolean);
+      /* Menambah ke galeri, bukan mengganti foto lama. */
+      konten.galeriPrestasiUtama = konten.galeriPrestasiUtama.concat(bagus);
+      konten.fotoPrestasi = konten.galeriPrestasiUtama[0] || '';
+      indeksGaleriUtama = Math.max(0, konten.galeriPrestasiUtama.length - bagus.length);
+      tandaiKotor(); renderSemua();
+      if (bagus.length < berkas.length) window.alert((berkas.length - bagus.length) + ' berkas tidak dapat dibaca sebagai foto dan dilewati.');
+    });
+  });
+  el('pratinjauGaleriUtama').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-hapus-galeri-utama]');
+    if (!b) return;
+    if (!Array.isArray(konten.galeriPrestasiUtama)) konten.galeriPrestasiUtama = daftarGaleriUtama();
+    konten.galeriPrestasiUtama.splice(Number(b.getAttribute('data-hapus-galeri-utama')), 1);
+    konten.fotoPrestasi = konten.galeriPrestasiUtama[0] || '';
+    tandaiKotor(); renderSemua();
+  });
   el('inKegiatanFoto').addEventListener('change', function () {
     var berkas = Array.prototype.slice.call(this.files || []);
     this.value = '';
@@ -1743,6 +1830,24 @@ function init() {
   pasangAdmin();
   el('btnLoginAdmin').addEventListener('click', loginAdmin);
   el('cariGuru').addEventListener('input', renderGuru);
+  el('galeriUtamaPrev').addEventListener('click', function () { geserGaleriUtama(-1); });
+  el('galeriUtamaNext').addEventListener('click', function () { geserGaleriUtama(1); });
+  el('galeriUtamaTitik').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-galeri-utama-idx]');
+    if (!b) return;
+    indeksGaleriUtama = Number(b.getAttribute('data-galeri-utama-idx')) || 0;
+    renderGaleriUtama();
+  });
+  var sentuhGaleriX = null;
+  el('galeriUtamaViewport').addEventListener('touchstart', function (ev) {
+    sentuhGaleriX = ev.changedTouches && ev.changedTouches[0] ? ev.changedTouches[0].clientX : null;
+  }, { passive: true });
+  el('galeriUtamaViewport').addEventListener('touchend', function (ev) {
+    if (sentuhGaleriX === null || !ev.changedTouches || !ev.changedTouches[0]) return;
+    var dxg = ev.changedTouches[0].clientX - sentuhGaleriX;
+    sentuhGaleriX = null;
+    if (Math.abs(dxg) > 40) geserGaleriUtama(dxg < 0 ? 1 : -1);
+  }, { passive: true });
   el('prestasiPrev').addEventListener('click', function () { geserPrestasi(-1); });
   el('prestasiNext').addEventListener('click', function () { geserPrestasi(1); });
   el('prestasiTitik').addEventListener('click', function (ev) {
