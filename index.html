@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="description" content="Website resmi SD Bina Bangsa 01 — Excellent & Trustworthy. Data guru, prestasi, denah sekolah, kegiatan, pengumuman, dan PPDB.">
-<link rel="icon" href="data:,">
+<link rel="icon" id="faviconSekolah" href="data:,">
 <title>SD Bina Bangsa 01 — Excellent &amp; Trustworthy</title>
 <meta name="theme-color" content="#0b5d3b">
 <script src="config.js"></script>
@@ -811,7 +811,12 @@ function renderSemua() {
   el('teksPembuka').textContent = konten.teksPembuka;
   var lingkaran = srcAman(konten.gambarLingkaran) || logo;
   el('logoBesar').innerHTML = lingkaran ? '<img src="' + lingkaran + '" alt="Logo ' + esc(konten.namaSekolah) + '">' : '🏫';
-  el('logoKecil').innerHTML = logo ? '<img src="' + logo + '" alt="">' : '🏫';
+  /* Logo kecil di header mengikuti gambar yang diubah admin:
+     gambar lingkaran, lalu logo sekolah, lalu foto tampilan awal. */
+  var logoHeader = lingkaran || srcAman(konten.fotoBeranda);
+  el('logoKecil').innerHTML = logoHeader ? '<img src="' + logoHeader + '" alt="">' : '🏫';
+  var favicon = document.querySelector('link[rel="icon"]');
+  if (favicon && logoHeader) favicon.href = logoHeader;
   var fb = srcAman(konten.fotoBeranda);
   el('fotoBerandaKotak').hidden = !fb;
   el('logoBesar').hidden = !konten.tampilLingkaran;
@@ -1113,8 +1118,8 @@ function pasangAdmin() {
     konten.tema = b.getAttribute('data-tema');
     tandaiKotor(); isiFormulirAdmin(); renderSemua();
   });
-  pasangFoto('inLogo', 'pratinjauLogo', function (d) { konten.logo = d; });
-  pasangFoto('inGambarLingkaran', 'pratinjauGambarLingkaran', function (d) { konten.gambarLingkaran = d; konten.tampilLingkaran = true; el('inTampilLingkaran').checked = true; });
+  pasangFoto('inLogo', 'pratinjauLogo', function (d) { konten.logo = d; konten.gambarLingkaran = d; konten.tampilLingkaran = true; el('inTampilLingkaran').checked = true; });
+  pasangFoto('inGambarLingkaran', 'pratinjauGambarLingkaran', function (d) { konten.gambarLingkaran = d; konten.logo = d; konten.tampilLingkaran = true; el('inTampilLingkaran').checked = true; });
   el('inTampilLingkaran').addEventListener('change', function () { konten.tampilLingkaran = this.checked; tandaiKotor(); renderSemua(); });
   pasangFoto('inFotoBeranda', 'pratinjauFotoBeranda', function (d) { konten.fotoBeranda = d; });
   pasangFoto('inFotoKepsek', 'pratinjauFotoKepsek', function (d) { konten.sambutan.foto = d; });
@@ -1131,7 +1136,7 @@ function pasangAdmin() {
   document.querySelectorAll('[data-hapus-foto]').forEach(function (b) {
     b.addEventListener('click', function () {
       var kunci = b.getAttribute('data-hapus-foto');
-      if (kunci === 'fotoKepsek') konten.sambutan.foto = ''; else konten[kunci] = '';
+      if (kunci === 'fotoKepsek') konten.sambutan.foto = ''; else if (kunci === 'logo' || kunci === 'gambarLingkaran') { konten.logo = ''; konten.gambarLingkaran = ''; } else konten[kunci] = '';
       tandaiKotor(); isiFormulirAdmin(); renderSemua();
     });
   });
@@ -1250,7 +1255,7 @@ function tanganiToken(respon) {
     if (!r.ok) throw new Error('Pemeriksaan akun gagal (HTTP ' + r.status + ').');
     return r.json();
   }).then(function (info) {
-    var email = String(info.email || '').toLowerCase();
+    var email = (info.email_verified === false) ? '' : String(info.email || '').toLowerCase();
     function masuk() {
       tokenAdmin = token;
       emailAdminAktif = email;
@@ -1334,6 +1339,16 @@ function muatKontenAdminDariDrive() {
     if (!data) return;
     konten = normalisasiKonten(data);
     sumberKonten = 'drive';
+    if (emailAdminAktif && !adalahAdmin(emailAdminAktif, konten.adminTambahan)) {
+      var emailDitolak = emailAdminAktif;
+      if (tokenAdmin && window.google && google.accounts && google.accounts.oauth2) google.accounts.oauth2.revoke(tokenAdmin, function () {});
+      tokenAdmin = ''; emailAdminAktif = '';
+      el('panelAdmin').classList.remove('tampil');
+      el('kotakLoginAdmin').style.display = '';
+      tampilStatus('statusLogin', 'gagal', '⛔ Akun ' + emailDitolak + ' tidak terdaftar sebagai admin website. Hanya admin utama dan email yang didaftarkan admin utama yang diizinkan.');
+      renderSemua();
+      return;
+    }
     bersihkanKotor();
     isiFormulirAdmin();
     renderSemua();
@@ -1464,10 +1479,35 @@ function pilihFileWebsiteDrive() {
   document.head.appendChild(skrip);
 }
 function simpanKeDrive() {
-  if (!tokenAdmin || !emailAdminAktif) {
-    tampilStatus('statusSimpan', 'gagal', 'Sesi admin tidak aktif. Silakan masuk kembali dengan akun admin.');
+  if (!tokenAdmin || !emailAdminAktif || !adalahAdmin(emailAdminAktif, konten.adminTambahan)) {
+    tampilStatus('statusSimpan', 'gagal', '⛔ Akun ini tidak terdaftar sebagai admin website, perubahan tidak dapat disimpan. Hanya admin utama dan email yang didaftarkan admin utama yang diizinkan.');
     return;
   }
+  /* Periksa daftar admin terbaru di Drive sebelum menyimpan, supaya admin
+     yang sudah dihapus admin utama tidak bisa menyimpan lagi, dan admin
+     tambahan tidak bisa mengubah daftar admin. */
+  var idTerbaru = String(CFG.WEBSITE_FILE_ID || fileWebsiteId || '').trim();
+  if (idTerbaru && emailAdminAktif !== SCHOOL_EMAIL) {
+    tampilStatus('statusSimpan', 'info', 'Memeriksa daftar admin terdaftar…');
+    fetch('https://drive.usercontent.google.com/download?id=' + encodeURIComponent(idTerbaru) + '&export=download', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        var terbaru = normalisasiKonten(data);
+        if (!adalahAdmin(emailAdminAktif, terbaru.adminTambahan)) {
+          tampilStatus('statusSimpan', 'gagal', '⛔ Email ' + emailAdminAktif + ' sudah tidak terdaftar sebagai admin website. Perubahan tidak disimpan.');
+          return;
+        }
+        konten.adminTambahan = terbaru.adminTambahan;
+        simpanKeDriveLanjut();
+      })
+      .catch(function () {
+        tampilStatus('statusSimpan', 'gagal', 'Daftar admin terdaftar belum dapat diperiksa. Periksa koneksi internet lalu coba simpan lagi.');
+      });
+    return;
+  }
+  simpanKeDriveLanjut();
+}
+function simpanKeDriveLanjut() {
   var tombol = el('btnSimpanDrive');
   var tombolLengket = el('btnSimpanLengket');
   tombol.disabled = true;
