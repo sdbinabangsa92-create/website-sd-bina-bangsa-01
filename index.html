@@ -140,6 +140,14 @@ footer a{color:var(--emas-terang)}
 .admin-kotak{border:2px dashed var(--emas);background:var(--emas-lembut)}
 .panel-admin{display:none}
 .panel-admin.tampil{display:block}
+.bilah-simpan{position:fixed;left:0;right:0;bottom:0;z-index:999;background:#fff;border-top:3px solid var(--emas);box-shadow:0 -6px 22px rgba(0,0,0,.18);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:none}
+.panel-admin.tampil .bilah-simpan{display:block}
+.bilah-simpan-dalam{max-width:900px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.bilah-simpan .status-simpan-lengket{flex:1 1 auto;min-width:0;font-weight:800;font-size:.95rem;color:var(--utama-gelap)}
+.bilah-simpan .status-simpan-lengket.belum{color:#9a3412}
+.bilah-simpan button{flex:0 0 auto;font-size:1.05rem;padding:15px 22px;min-height:54px}
+.panel-admin{padding-bottom:110px}
+@media (max-width:560px){.bilah-simpan-dalam{flex-direction:column;align-items:stretch;gap:7px}.bilah-simpan .status-simpan-lengket{text-align:center}.bilah-simpan button{width:100%}}
 .admin-bagian{background:#fff;border:1px solid var(--garis);border-radius:var(--radius);padding:18px;margin-bottom:16px}
 .admin-bagian>h3{color:var(--utama-gelap);border-bottom:2px solid var(--emas-terang);padding-bottom:8px}
 label.isian{display:block;font-weight:700;font-size:.9rem;margin:12px 0 5px}
@@ -362,6 +370,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
     </div>
 
     <div class="panel-admin" id="panelAdmin">
+      <div class="bilah-simpan" id="bilahSimpan">
+        <div class="bilah-simpan-dalam">
+          <div class="status-simpan-lengket" id="statusSimpanLengket">✅ Semua perubahan sudah tersimpan</div>
+          <button class="btn btn-emas" id="btnSimpanLengket" type="button">💾 Simpan ke Drive Sekolah</button>
+        </div>
+      </div>
       <div class="kartu" style="margin-bottom:16px">
         <p style="margin:0">✅ Masuk sebagai admin: <strong id="emailAdmin"></strong>
           <button class="btn btn-garis btn-kecil" id="btnKeluarAdmin" type="button" style="margin-left:8px">Keluar</button></p>
@@ -373,7 +387,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
         <h3>🎨 Tampilan &amp; Teks Utama</h3>
         <div style="border:2px solid var(--emas);border-radius:var(--radius);padding:14px;margin-bottom:16px">
           <label class="isian" for="inFotoBeranda" style="font-size:1.05rem">📷 Foto Tampilan Awal Website</label>
-          <p class="kecil" style="margin:4px 0 10px">Foto ini tampil paling atas di beranda menggantikan gambar animasi sekolah. Pilih foto sekolah dari HP/komputer, lihat pratinjaunya, lalu simpan ke Drive Sekolah di bagian paling bawah.</p>
+          <p class="kecil" style="margin:4px 0 10px">Foto ini tampil paling atas di beranda menggantikan gambar animasi sekolah. Pilih foto sekolah dari HP/komputer, lihat pratinjaunya, lalu tekan tombol Simpan ke Drive Sekolah yang selalu terlihat di bawah layar.</p>
           <input type="file" id="inFotoBeranda" accept="image/*">
           <img class="pratinjau" id="pratinjauFotoBeranda" alt="Pratinjau foto tampilan awal website" hidden>
           <div><button class="btn btn-bahaya btn-kecil" type="button" data-hapus-foto="fotoBeranda">Hapus foto tampilan awal</button></div>
@@ -521,7 +535,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--emas);border-col
         <div id="isiAdminTambahan">
           <p class="kecil">Admin utama dapat mendaftarkan email admin lain. Admin tambahan masuk dengan
             akun Google email tersebut dan dapat mengedit website. Setelah menambah atau menghapus admin,
-            tekan <strong>Simpan ke Drive Sekolah</strong> di bagian bawah agar daftar admin dan izin
+            tekan tombol <strong>Simpan ke Drive Sekolah</strong> yang selalu terlihat di bawah layar agar daftar admin dan izin
             file Drive ikut diperbarui.</p>
           <label class="isian" for="inEmailAdminBaru">Email admin tambahan</label>
           <input type="email" id="inEmailAdminBaru" maxlength="120" placeholder="nama@gmail.com">
@@ -731,16 +745,19 @@ var kotor = false;
 var fotoKegiatanBaru = ''; /* dataURL foto pada formulir kegiatan */
 
 function el(id) { return document.getElementById(id); }
-function tandaiKotor() {
-  kotor = true;
-  if (typeof document !== 'undefined' && el('statusKotor')) {
-    el('statusKotor').textContent = '⚠️ Ada perubahan yang belum disimpan ke Drive Sekolah. Tekan “Aktifkan & Simpan ke Drive Sekolah” di bagian paling bawah panel admin.';
+function perbaruiStatusSimpan() {
+  if (typeof document === 'undefined') return;
+  var lengket = el('statusSimpanLengket');
+  if (lengket) {
+    lengket.textContent = kotor ? '⚠️ Ada perubahan yang belum disimpan' : '✅ Semua perubahan sudah tersimpan';
+    lengket.classList.toggle('belum', kotor);
+  }
+  if (el('statusKotor')) {
+    el('statusKotor').textContent = kotor ? '⚠️ Ada perubahan yang belum disimpan ke Drive Sekolah. Tekan tombol “Simpan ke Drive Sekolah” yang selalu terlihat di bawah layar.' : '';
   }
 }
-function bersihkanKotor() {
-  kotor = false;
-  if (el('statusKotor')) el('statusKotor').textContent = '';
-}
+function tandaiKotor() { kotor = true; perbaruiStatusSimpan(); }
+function bersihkanKotor() { kotor = false; perbaruiStatusSimpan(); }
 
 /* ---------- Render publik ---------- */
 function chipHtml(nilai, label, aktif, grup) {
@@ -1119,7 +1136,7 @@ function pasangAdmin() {
     konten.adminTambahan = daftarAdminBersih((konten.adminTambahan || []).concat([em]));
     el('inEmailAdminBaru').value = '';
     tandaiKotor(); renderSemua();
-    window.alert('Admin tambahan ' + em + ' ditambahkan. Tekan Simpan ke Drive Sekolah di bagian bawah agar admin tersebut dapat masuk dan mengedit.');
+    window.alert('Admin tambahan ' + em + ' ditambahkan. Tekan tombol Simpan ke Drive Sekolah di bawah layar agar admin tersebut dapat masuk dan mengedit.');
   });
   [['btnBatalKegiatan', 'kegiatan'], ['btnBatalPengumuman', 'pengumuman'],
    ['btnBatalGuru', 'guru'], ['btnBatalPrestasi', 'prestasi'], ['btnBatalDenah', 'denah']].forEach(function (p) {
@@ -1142,6 +1159,8 @@ function pasangAdmin() {
   });
   el('btnKeluarAdmin').addEventListener('click', keluarAdmin);
   el('btnSimpanDrive').addEventListener('click', simpanKeDrive);
+  el('btnSimpanLengket').addEventListener('click', simpanKeDrive);
+  perbaruiStatusSimpan();
   el('btnPilihFileDrive').addEventListener('click', pilihFileWebsiteDrive);
   el('btnSalinId').addEventListener('click', salinIdFile);
 }
@@ -1402,7 +1421,10 @@ function simpanKeDrive() {
     return;
   }
   var tombol = el('btnSimpanDrive');
+  var tombolLengket = el('btnSimpanLengket');
   tombol.disabled = true;
+  if (tombolLengket) { tombolLengket.disabled = true; tombolLengket.textContent = '⏳ Menyimpan…'; }
+  if (el('statusSimpanLengket')) el('statusSimpanLengket').textContent = '⏳ Menyimpan ke Drive Sekolah…';
   tampilStatus('statusSimpan', 'info', '⏳ Menyimpan isi website ke Drive Sekolah…');
   var salinan = JSON.parse(JSON.stringify(konten));
   salinan.versi = 2;
@@ -1434,7 +1456,11 @@ function simpanKeDrive() {
       ? ' Sesi Google mungkin berakhir — keluar dari panel admin lalu masuk kembali, kemudian simpan ulang.'
       : '';
     tampilStatus('statusSimpan', 'gagal', '❌ Gagal menyimpan ke Drive Sekolah: ' + e.message + tambahan);
-  }).then(function () { tombol.disabled = false; });
+  }).then(function () {
+    tombol.disabled = false;
+    if (tombolLengket) { tombolLengket.disabled = false; tombolLengket.textContent = '💾 Simpan ke Drive Sekolah'; }
+    perbaruiStatusSimpan();
+  });
 }
 
 /* ---------- Pengunjung: muat konten dari Drive ---------- */
